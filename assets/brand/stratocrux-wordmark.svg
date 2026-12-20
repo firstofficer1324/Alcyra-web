@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 112" role="img" aria-labelledby="title">
+  <title id="title">STRATOCRUX</title>
+  <g transform="translate(4 4) scale(.78)">
+    <path d="M15 91c18-12 34-18 49-18s31 6 49 18M23 105h82M64 12v65M39 52h50" fill="none" stroke="#69B9DF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64 25l8 27-8 27-8-27 8-27Z" fill="#0B1A29" stroke="#69B9DF" stroke-width="3"/>
+    <circle cx="64" cy="52" r="4" fill="#E8F4FA"/>
+  </g>
+  <text x="112" y="72" fill="#F0F5F8" font-family="Manrope, Arial, sans-serif" font-size="55" font-weight="800" letter-spacing="3">STRATOCRUX</text>
+</svg>
