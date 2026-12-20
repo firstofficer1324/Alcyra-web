@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn the foundations of SQL with SELECT, FROM and WHERE. See a practical example, understand the query and try a short exercise.">
+  <meta name="theme-color" content="#091516">
+  <title>SELECT, FROM & WHERE | Alcyra Data SQL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><span class="mark">A/</span> ALCYRA <small>DATA</small></a>
+  <nav aria-label="SQL navigation"><a href="index.html">SQL HUB</a><a href="../index.html">DATA HOME</a></nav>
+</header>
+<main class="wrap">
+  <div class="crumbs"><a href="../index.html">ALCYRA DATA</a> / <a href="index.html">SQL</a> / LESSON 001</div>
+  <section class="lesson-hero">
+    <p class="eyebrow">SQL / LESSON 001 · FOUNDATIONS</p>
+    <h1>SELECT, FROM<br><em>& WHERE.</em></h1>
+    <p class="intro">A database can contain thousands or millions of records. Your first SQL skill is learning how to retrieve only the information you need, from the table where it lives.</p>
+    <div class="meta"><span>BEGINNER</span><span>8–10 MIN READ</span><span>CORE SQL</span></div>
+  </section>
+  <div class="lesson-layout">
+    <article class="article">
+      <p>Imagine you're working with an orders table. It contains every order placed by customers. Someone asks you a simple question:</p>
+      <div class="note"><b>Business question</b><br>Show the customer name and order amount for every order that has been shipped.</div>
+      <p>You could open a spreadsheet and filter the records manually. SQL lets you ask the database for exactly that result.</p>
+
+      <h2>1. Meet the table</h2>
+      <p>For this example, assume a table named <strong>orders</strong> contains these records:</p>
+      <div class="table-wrap"><table><thead><tr><th>order_id</th><th>customer</th><th>city</th><th>amount</th><th>status</th></tr></thead><tbody>
+        <tr><td>1001</td><td>Asha</td><td>Bengaluru</td><td>1250</td><td>Shipped</td></tr>
+        <tr><td>1002</td><td>Kabir</td><td>Mumbai</td><td>780</td><td>Pending</td></tr>
+        <tr><td>1003</td><td>Mira</td><td>Delhi</td><td>1490</td><td>Shipped</td></tr>
+        <tr><td>1004</td><td>Asha</td><td>Bengaluru</td><td>430</td><td>Cancelled</td></tr>
+        <tr><td>1005</td><td>Dev</td><td>Pune</td><td>920</td><td>Shipped</td></tr>
+      </tbody></table></div>
+      <p>Each row represents an order. Each column represents one attribute of that order.</p>
+
+      <h2>2. SELECT chooses the columns</h2>
+      <p><strong>SELECT</strong> tells SQL which columns you want to see in the result.</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 01</span><span>CHOOSE COLUMNS</span></div><pre><span class="kw">SELECT</span> customer, amount</pre></div>
+      <p>This asks for only two columns: <strong>customer</strong> and <strong>amount</strong>. It does not change or delete anything in the original table.</p>
+      <p>To return every column, you can use the asterisk:</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 02</span><span>ALL COLUMNS</span></div><pre><span class="kw">SELECT</span> *</pre></div>
+      <div class="note"><b>Good habit</b><br>Use an explicit column list when you know what you need. <code>*</code> is useful for exploration, but selecting only required columns makes queries clearer and can avoid retrieving unnecessary data.</div>
+
+      <h2>3. FROM identifies the table</h2>
+      <p><strong>FROM</strong> tells SQL where to retrieve the data from.</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 03</span><span>CHOOSE THE TABLE</span></div><pre><span class="kw">SELECT</span> customer, amount
+<span class="kw">FROM</span> orders;</pre></div>
+      <p>Read it in plain English: select the customer and amount columns from the orders table.</p>
+
+      <h2>4. WHERE filters the rows</h2>
+      <p><strong>WHERE</strong> keeps only the rows that satisfy a condition. Our question asks for shipped orders, so we filter the status column.</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 04</span><span>FILTER THE RECORDS</span></div><pre><span class="kw">SELECT</span> customer, amount
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="str">'Shipped'</span>;</pre></div>
+      <p>SQL checks each row's status. Rows with a status other than Shipped are left out of the result.</p>
+
+      <h2>5. Read the result</h2>
+      <p>The query returns three matching rows:</p>
+      <div class="table-wrap"><table class="result"><thead><tr><th>customer</th><th>amount</th></tr></thead><tbody><tr><td>Asha</td><td>1250</td></tr><tr><td>Mira</td><td>1490</td></tr><tr><td>Dev</td><td>920</td></tr></tbody></table></div>
+      <p>Notice what happened: the output has only the two requested columns, and only the three shipped orders. The original <strong>orders</strong> table remains unchanged.</p>
+
+      <h2>6. A few WHERE conditions to know</h2>
+      <div class="table-wrap"><table><thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+        <tr><td>=</td><td>Equal to</td><td>status = 'Shipped'</td></tr>
+        <tr><td>&lt;&gt;</td><td>Not equal to</td><td>status &lt;&gt; 'Pending'</td></tr>
+        <tr><td>&gt;</td><td>Greater than</td><td>amount &gt; 1000</td></tr>
+        <tr><td>&lt;=</td><td>Less than or equal to</td><td>amount &lt;= 1000</td></tr>
+        <tr><td>AND</td><td>Both conditions must be true</td><td>city = 'Pune' AND amount &gt; 500</td></tr>
+        <tr><td>OR</td><td>At least one condition must be true</td><td>city = 'Pune' OR city = 'Delhi'</td></tr>
+      </tbody></table></div>
+      <p>Text values are usually written inside single quotes. Numeric values are written without quotes.</p>
+
+      <h2>7. Put the pattern together</h2>
+      <p>For this first lesson, remember the basic shape:</p>
+      <div class="codebox"><div class="codehead"><span>THE BASIC QUERY</span><span>SELECT / FROM / WHERE</span></div><pre><span class="kw">SELECT</span> column_1, column_2
+<span class="kw">FROM</span> table_name
+<span class="kw">WHERE</span> condition;</pre></div>
+      <p>In the written query, SELECT comes first. A useful mental model for how a database logically processes a simple query is: <strong>FROM → WHERE → SELECT</strong>. It identifies the source, filters the rows, then returns the requested columns.</p>
+
+      <h2>8. Common beginner mistakes</h2>
+      <ul>
+        <li><strong>Forgetting quotes around text:</strong> write <code>status = 'Shipped'</code>, not <code>status = Shipped</code>.</li>
+        <li><strong>Using a column that doesn't exist:</strong> check the table's actual column names.</li>
+        <li><strong>Filtering the wrong field:</strong> status is the field to check, not customer or amount.</li>
+        <li><strong>Forgetting the semicolon:</strong> many SQL tools accept a query without it, but ending statements with <code>;</code> is a good habit.</li>
+      </ul>
+
+      <div class="challenge">
+        <p class="eyebrow">YOUR TURN / QUICK PRACTICE</p>
+        <h3>Try writing the query yourself.</h3>
+        <p>Using the same <strong>orders</strong> table, retrieve the <strong>order_id</strong> and <strong>city</strong> for all orders where the amount is greater than 900.</p>
+        <details><summary>REVEAL A POSSIBLE ANSWER</summary><div class="codebox"><div class="codehead"><span>ANSWER</span></div><pre><span class="kw">SELECT</span> order_id, city
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> amount &gt; 900;</pre></div><p>The matching order IDs are 1001, 1003 and 1005.</p></details>
+      </div>
+
+      <div class="note"><b>Lesson takeaway</b><br>SELECT chooses columns. FROM chooses the table. WHERE filters rows. With these three clauses, you can already answer many useful questions from a database.</div>
+      <a class="next-card" href="index.html"><small>BACK TO THE SQL LEARNING PATH</small><b>Continue exploring SQL lessons</b><span>Return to the curriculum and see what's next ↗</span></a>
+    </article>
+    <aside class="sidebar"><h3>IN THIS LEARNING TRACK</h3><a href="index.html">SQL learning hub</a><a class="active" href="select-from-where.html">001 · SELECT, FROM & WHERE</a><a href="index.html">002 · ORDER BY & LIMIT (coming next)</a><a href="index.html">003 · Aggregate functions (coming next)</a><a href="index.html">004 · GROUP BY & HAVING (coming next)</a><a href="index.html">005 · JOINS (coming next)</a><p>We'll add lessons here as the learning path grows.</p></aside>
+  </div>
+</main>
+<footer><a class="brand" href="../index.html"><span class="mark">A/</span> ALCYRA <small>DATA</small></a><span>SQL / LESSON 001</span><span><a href="https://alcyra-web.pages.dev/">ALCYRA PARENT ↗</a></span></footer>
+</body>
+</html>
