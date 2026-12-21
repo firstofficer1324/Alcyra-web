@@ -1,32 +1,32 @@
-STRATOCRUX WEBSITE REPLACEMENT PACKAGE
-======================================
+STRATOCRUX DATA / SQL RELEASE PACKAGE
 
-This package is based on the repository ZIP supplied by the user.
+Contents to add or replace in your existing GitHub repository:
 
-WHAT'S INCLUDED
-- Updated parent homepage with the StratoCrux wordmark and favicon.
-- A proper StratoCrux Aviation homepage.
-- Updated aircraft-flight article branding.
-- Updated StratoCrux Data and SQL pages with the division-specific logo.
-- Updated aviation and SQL stylesheets for image wordmarks.
-- Brand SVG assets in each deployment folder.
-- Updated README and replacement notes.
+- data/index.html                          (replace existing)
+- data/sql/index.html                      (replace existing)
+- data/sql/styles.css                      (replace existing)
+- data/sql/select-from-where.html          (replace existing)
+- data/sql/order-by-limit.html             (new)
+- data/sql/datasets/orders.csv             (new)
+- data/sql/datasets/orders.sql             (new)
 
-IMPORTANT FINDING
-The supplied repository had identical copies of the parent homepage in:
-- /index.html
-- /aviation/index.html
+IMPORTANT:
+- This package assumes the existing division brand assets remain at:
+  data/assets/brand/stratocrux-data.svg
+  data/assets/brand/favicon.svg
+- Do not replace or delete the existing brand asset folder.
+- The Data homepage now links only the SQL card to the SQL hub. Excel,
+  Power BI and Business Analytics are marked Coming Soon rather than sending
+  visitors to the SQL page by mistake.
+- Parent links use https://stratocrux.pages.dev/.
+- The SQL page uses relative paths for the Data logo and favicon.
 
-The Aviation homepage has been rebuilt as its own division landing page, with a featured link to the existing how-aircraft-fly article. The article content has been preserved.
+DEPLOYMENT:
+Commit the files to the main branch. The data/* Cloudflare Pages watch path
+should trigger the StratoCrux Data deployment only.
 
-CLOUDFlare URLS USED
-- Parent: https://stratocrux.pages.dev/
-- Aviation: https://stratocrux-aviation.pages.dev/
-- Data: https://stratocrux-data.pages.dev/
-
-Check that these exact production hostnames appear in your Cloudflare dashboard. If you used different project names, update those URLs before publishing.
-
-HOW TO APPLY
-The files are arranged using their repository-relative paths. Replace the matching files in the GitHub repository with these versions, then commit all changes to main. Do not delete any other repository files.
-
-All local HTML references were checked against the supplied repository structure. Each changed page's local CSS, JavaScript, favicon, and article links resolve.
+DATASET:
+orders.csv is a spreadsheet-friendly sample. orders.sql creates and populates
+an `orders` table for practicing Lesson 001 and Lesson 002. The examples use
+LIMIT syntax (PostgreSQL, MySQL and SQLite). SQL Server users should use the
+TOP variant shown in Lesson 002.

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn how to sort SQL results with ORDER BY and return a limited number of rows. Includes examples, result tables and a practice challenge.">
+  <meta name="theme-color" content="#091516">
+  <title>ORDER BY &amp; LIMIT | StratoCrux Data SQL</title>
+  <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a>
+  <nav aria-label="SQL navigation"><a href="index.html">SQL HUB</a><a href="../index.html">DATA HOME</a></nav>
+</header>
+<main class="wrap">
+  <div class="crumbs"><a href="../index.html">STRATOCRUX DATA</a> / <a href="index.html">SQL</a> / LESSON 002</div>
+  <section class="lesson-hero">
+    <p class="eyebrow">SQL / LESSON 002 · SORTING RESULTS</p>
+    <h1>ORDER BY<br><em>& LIMIT.</em></h1>
+    <p class="intro">A query can return the right records and still leave you with a result that's difficult to scan. ORDER BY controls the sequence. LIMIT helps you focus on a smaller set of rows.</p>
+    <div class="meta"><span>BEGINNER</span><span>8–10 MIN READ</span><span>CORE SQL</span></div>
+  </section>
+  <div class="lesson-layout">
+    <article class="article">
+      <p>Imagine a team asks you to identify the three largest orders. You already know how to retrieve rows with SELECT and filter them with WHERE. Now you need to control the order of the result and keep only the top three.</p>
+      <div class="note"><b>Business question</b><br>Show the three largest orders, highest amount first.</div>
+
+      <h2>1. Meet the orders table</h2>
+      <p>We'll use the same practice table from Lesson 001, with a few additional records. The <strong>amount</strong> column is the value we want to sort.</p>
+      <div class="table-wrap"><table><thead><tr><th>order_id</th><th>customer</th><th>city</th><th>amount</th><th>status</th></tr></thead><tbody>
+        <tr><td>1001</td><td>Asha</td><td>Bengaluru</td><td>1250</td><td>Shipped</td></tr>
+        <tr><td>1002</td><td>Kabir</td><td>Mumbai</td><td>780</td><td>Pending</td></tr>
+        <tr><td>1003</td><td>Mira</td><td>Delhi</td><td>1490</td><td>Shipped</td></tr>
+        <tr><td>1004</td><td>Asha</td><td>Bengaluru</td><td>430</td><td>Cancelled</td></tr>
+        <tr><td>1005</td><td>Dev</td><td>Pune</td><td>920</td><td>Shipped</td></tr>
+        <tr><td>1006</td><td>Leela</td><td>Chennai</td><td>1120</td><td>Pending</td></tr>
+      </tbody></table></div>
+
+      <h2>2. ORDER BY sorts the result</h2>
+      <p>Use <strong>ORDER BY</strong> followed by the column you want to sort. By default, sorting is ascending (ASC), which means smaller values appear first.</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 01</span><span>LOWEST TO HIGHEST</span></div><pre><span class="kw">SELECT</span> order_id, customer, amount
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> amount <span class="kw">ASC</span>;</pre></div>
+      <p>For a numeric column, ASC sorts from the lowest value to the highest. For text, the order is generally alphabetical according to the database's collation rules.</p>
+
+      <h2>3. DESC reverses the order</h2>
+      <p>Use <strong>DESC</strong> when you want the highest value first. This is useful for largest orders, highest revenue, latest dates or top-performing items.</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 02</span><span>HIGHEST TO LOWEST</span></div><pre><span class="kw">SELECT</span> order_id, customer, amount
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> amount <span class="kw">DESC</span>;</pre></div>
+      <div class="table-wrap"><table class="result"><thead><tr><th>order_id</th><th>customer</th><th>amount</th></tr></thead><tbody>
+        <tr><td>1003</td><td>Mira</td><td>1490</td></tr><tr><td>1001</td><td>Asha</td><td>1250</td></tr><tr><td>1006</td><td>Leela</td><td>1120</td></tr><tr><td>1005</td><td>Dev</td><td>920</td></tr><tr><td>1002</td><td>Kabir</td><td>780</td></tr><tr><td>1004</td><td>Asha</td><td>430</td></tr>
+      </tbody></table></div>
+
+      <h2>4. Sort by more than one column</h2>
+      <p>You can add multiple sort columns. SQL applies the first sort key, then uses the next key to order rows that tie on the first key.</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 03</span><span>MULTI-COLUMN SORT</span></div><pre><span class="kw">SELECT</span> order_id, customer, status, amount
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> status <span class="kw">ASC</span>, amount <span class="kw">DESC</span>;</pre></div>
+      <p>This groups the statuses in ascending order. Within each status, the largest amount appears first.</p>
+      <div class="note"><b>Make the order predictable</b><br>If two rows have the same amount and you need a consistent sequence, add a unique tie-breaker such as <code>order_id</code>: <code>ORDER BY amount DESC, order_id ASC</code>.</div>
+
+      <h2>5. LIMIT keeps only the first rows</h2>
+      <p>After sorting, use <strong>LIMIT</strong> to return only the number of rows you need. For the three largest orders:</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 04</span><span>TOP THREE ORDERS</span></div><pre><span class="kw">SELECT</span> order_id, customer, amount
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> amount <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 3;</pre></div>
+      <p>The result contains the first three rows from the descending sort:</p>
+      <div class="table-wrap"><table class="result"><thead><tr><th>order_id</th><th>customer</th><th>amount</th></tr></thead><tbody><tr><td>1003</td><td>Mira</td><td>1490</td></tr><tr><td>1001</td><td>Asha</td><td>1250</td></tr><tr><td>1006</td><td>Leela</td><td>1120</td></tr></tbody></table></div>
+      <div class="note"><b>Important</b><br>Use ORDER BY with LIMIT when you need the top or bottom records. LIMIT without ORDER BY returns an arbitrary subset from the query result; it does not mean “top” or “latest”.</div>
+
+      <h2>6. Combine WHERE, ORDER BY and LIMIT</h2>
+      <p>These clauses work together. First filter to shipped orders, then sort the remaining rows by amount and keep the two largest.</p>
+      <div class="codebox"><div class="codehead"><span>SQL / 05</span><span>FILTER, SORT, LIMIT</span></div><pre><span class="kw">SELECT</span> order_id, customer, amount
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="str">'Shipped'</span>
+<span class="kw">ORDER BY</span> amount <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 2;</pre></div>
+      <p>The matching rows are Mira's order (1490) and Asha's order (1250).</p>
+
+      <h2>7. A note on SQL dialects</h2>
+      <p><strong>LIMIT</strong> works in systems such as PostgreSQL, MySQL and SQLite. SQL Server commonly uses <code>TOP</code> or <code>OFFSET … FETCH</code> instead. Oracle also supports <code>FETCH FIRST</code>. The sorting idea is the same, but the row-limiting syntax varies by database.</p>
+      <div class="codebox"><div class="codehead"><span>SQL SERVER ALTERNATIVE</span><span>TOP THREE</span></div><pre><span class="kw">SELECT TOP</span> (3) order_id, customer, amount
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> amount <span class="kw">DESC</span>;</pre></div>
+
+      <h2>8. Common beginner mistakes</h2>
+      <ul>
+        <li><strong>Using LIMIT without ORDER BY:</strong> the chosen rows are not guaranteed to be the highest, lowest or latest.</li>
+        <li><strong>Sorting the wrong column:</strong> check whether the question asks for amount, date, name or another field.</li>
+        <li><strong>Forgetting sort direction:</strong> ASC is low-to-high; DESC is high-to-low.</li>
+        <li><strong>Assuming tied rows have a fixed order:</strong> add a unique tie-breaker when repeatable ordering matters.</li>
+      </ul>
+
+      <div class="challenge">
+        <p class="eyebrow">YOUR TURN / QUICK PRACTICE</p>
+        <h3>Find the two smallest non-cancelled orders.</h3>
+        <p>Using the <strong>orders</strong> table, return <strong>order_id</strong>, <strong>customer</strong> and <strong>amount</strong>. Exclude cancelled orders, sort the remaining amounts from lowest to highest and return only two rows.</p>
+        <details><summary>REVEAL A POSSIBLE ANSWER</summary><div class="codebox"><div class="codehead"><span>ANSWER</span></div><pre><span class="kw">SELECT</span> order_id, customer, amount
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status &lt;&gt; <span class="str">'Cancelled'</span>
+<span class="kw">ORDER BY</span> amount <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> 2;</pre></div><p>The two matching orders are Kabir's (780) and Dev's (920).</p></details>
+      </div>
+      <div class="note"><b>Lesson takeaway</b><br>ORDER BY controls the order of rows. ASC sorts low-to-high; DESC sorts high-to-low. LIMIT restricts how many rows are returned. For a true top-N query, sort first and then limit.</div>
+      <a class="next-card" href="index.html"><small>BACK TO THE SQL LEARNING PATH</small><b>Continue exploring SQL lessons</b><span>Return to the curriculum and see what's next ↗</span></a>
+    </article>
+    <aside class="sidebar"><h3>IN THIS LEARNING TRACK</h3><a href="index.html">SQL learning hub</a><a href="select-from-where.html">001 · SELECT, FROM &amp; WHERE</a><a class="active" href="order-by-limit.html">002 · ORDER BY &amp; LIMIT</a><a href="index.html">003 · Aggregate functions (coming next)</a><a href="index.html">004 · GROUP BY &amp; HAVING (coming next)</a><a href="index.html">005 · JOINS (coming next)</a><p>New lessons will be added to this learning path as they are published.</p></aside>
+  </div>
+</main>
+<footer><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL / LESSON 002</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>
+</body>
+</html>
