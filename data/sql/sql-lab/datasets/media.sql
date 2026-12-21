@@ -1,0 +1,75 @@
+-- STRATOCRUX DATA / ORIGINAL SYNTHETIC DATASET: MEDIA
+-- All people, titles and viewing activity are fictional.
+DROP TABLE IF EXISTS watch_history; DROP TABLE IF EXISTS titles; DROP TABLE IF EXISTS viewers;
+CREATE TABLE viewers (viewer_id TEXT PRIMARY KEY, viewer_name TEXT NOT NULL, city TEXT NOT NULL, signup_date TEXT NOT NULL, membership_tier TEXT NOT NULL);
+CREATE TABLE titles (title_id TEXT PRIMARY KEY, title_name TEXT NOT NULL, content_type TEXT NOT NULL, genre TEXT NOT NULL, release_year INTEGER NOT NULL, runtime_minutes INTEGER NOT NULL);
+CREATE TABLE watch_history (watch_id TEXT PRIMARY KEY, viewer_id TEXT NOT NULL, title_id TEXT NOT NULL, watched_on TEXT NOT NULL, minutes_watched INTEGER NOT NULL, rating INTEGER, device TEXT NOT NULL, FOREIGN KEY(viewer_id) REFERENCES viewers(viewer_id), FOREIGN KEY(title_id) REFERENCES titles(title_id));
+
+INSERT INTO viewers VALUES ('V001', 'Nila Rao', 'Bengaluru', '2024-10-02', 'Basic');
+INSERT INTO viewers VALUES ('V002', 'Omar Khan', 'Delhi', '2024-10-11', 'Plus');
+INSERT INTO viewers VALUES ('V003', 'Tia Dsouza', 'Goa', '2024-11-03', 'Basic');
+INSERT INTO viewers VALUES ('V004', 'Ritvik Sen', 'Kolkata', '2024-11-22', 'Premium');
+INSERT INTO viewers VALUES ('V005', 'Aditi Pillai', 'Chennai', '2024-12-10', 'Plus');
+INSERT INTO viewers VALUES ('V006', 'Zayn Mehta', 'Mumbai', '2025-01-06', 'Basic');
+INSERT INTO viewers VALUES ('V007', 'Ira Kapoor', 'Jaipur', '2025-01-19', 'Premium');
+INSERT INTO viewers VALUES ('V008', 'Dev Malhotra', 'Pune', '2025-02-05', 'Plus');
+INSERT INTO viewers VALUES ('V009', 'Mahi Das', 'Hyderabad', '2025-02-21', 'Basic');
+INSERT INTO viewers VALUES ('V010', 'Arnav Bose', 'Kochi', '2025-03-14', 'Premium');
+INSERT INTO viewers VALUES ('V011', 'Sia Thomas', 'Bengaluru', '2025-03-28', 'Plus');
+INSERT INTO viewers VALUES ('V012', 'Rehan Jain', 'Ahmedabad', '2025-04-09', 'Basic');
+
+INSERT INTO titles VALUES ('T001', 'The Last Monsoon', 'Film', 'Drama', 2021, 118);
+INSERT INTO titles VALUES ('T002', 'Signal North', 'Series', 'Thriller', 2023, 48);
+INSERT INTO titles VALUES ('T003', 'Small Blue Planet', 'Documentary', 'Nature', 2022, 76);
+INSERT INTO titles VALUES ('T004', 'Paper Kingdom', 'Film', 'Comedy', 2020, 104);
+INSERT INTO titles VALUES ('T005', 'The Quiet Algorithm', 'Film', 'Science Fiction', 2024, 126);
+INSERT INTO titles VALUES ('T006', 'Kitchen Stories', 'Series', 'Documentary', 2021, 32);
+INSERT INTO titles VALUES ('T007', 'Beyond the Ridge', 'Documentary', 'Adventure', 2023, 88);
+INSERT INTO titles VALUES ('T008', 'City of Lanterns', 'Film', 'Drama', 2019, 111);
+INSERT INTO titles VALUES ('T009', 'Orbit Nine', 'Series', 'Science Fiction', 2024, 51);
+INSERT INTO titles VALUES ('T010', 'Second Serving', 'Film', 'Comedy', 2022, 97);
+INSERT INTO titles VALUES ('T011', 'Wild Threads', 'Documentary', 'Nature', 2020, 69);
+INSERT INTO titles VALUES ('T012', 'The Blue Hour', 'Film', 'Thriller', 2025, 109);
+INSERT INTO titles VALUES ('T013', 'Open Frequency', 'Series', 'Thriller', 2022, 44);
+INSERT INTO titles VALUES ('T014', 'A Map of Home', 'Film', 'Drama', 2023, 115);
+INSERT INTO titles VALUES ('T015', 'Codebreakers Club', 'Series', 'Comedy', 2024, 29);
+INSERT INTO titles VALUES ('T016', 'Deep Current', 'Documentary', 'Nature', 2025, 82);
+
+INSERT INTO watch_history VALUES ('W0001', 'V001', 'T001', '2025-01-04', 118, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0002', 'V001', 'T003', '2025-01-08', 62, 4, 'Mobile');
+INSERT INTO watch_history VALUES ('W0003', 'V001', 'T008', '2025-02-01', 111, 4, 'TV');
+INSERT INTO watch_history VALUES ('W0004', 'V001', 'T009', '2025-03-03', 51, 5, 'Laptop');
+INSERT INTO watch_history VALUES ('W0005', 'V002', 'T002', '2025-01-03', 48, 4, 'Mobile');
+INSERT INTO watch_history VALUES ('W0006', 'V002', 'T005', '2025-01-10', 126, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0007', 'V002', 'T012', '2025-02-14', 82, 4, 'Laptop');
+INSERT INTO watch_history VALUES ('W0008', 'V002', 'T013', '2025-03-18', 44, 4, 'Mobile');
+INSERT INTO watch_history VALUES ('W0009', 'V003', 'T004', '2025-01-09', 104, 3, 'TV');
+INSERT INTO watch_history VALUES ('W0010', 'V003', 'T010', '2025-01-19', 97, 4, 'Mobile');
+INSERT INTO watch_history VALUES ('W0011', 'V003', 'T006', '2025-02-25', 18, NULL, 'Mobile');
+INSERT INTO watch_history VALUES ('W0012', 'V004', 'T007', '2025-01-12', 88, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0013', 'V004', 'T011', '2025-01-22', 69, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0014', 'V004', 'T003', '2025-03-01', 76, 4, 'Laptop');
+INSERT INTO watch_history VALUES ('W0015', 'V005', 'T006', '2025-01-14', 32, 4, 'Mobile');
+INSERT INTO watch_history VALUES ('W0016', 'V005', 'T015', '2025-02-07', 29, 5, 'Mobile');
+INSERT INTO watch_history VALUES ('W0017', 'V005', 'T004', '2025-03-11', 65, 3, 'TV');
+INSERT INTO watch_history VALUES ('W0018', 'V006', 'T008', '2025-01-17', 40, 3, 'Mobile');
+INSERT INTO watch_history VALUES ('W0019', 'V006', 'T001', '2025-02-03', 118, 4, 'TV');
+INSERT INTO watch_history VALUES ('W0020', 'V006', 'T014', '2025-03-19', 115, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0021', 'V007', 'T005', '2025-01-20', 126, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0022', 'V007', 'T009', '2025-02-02', 51, 4, 'TV');
+INSERT INTO watch_history VALUES ('W0023', 'V007', 'T012', '2025-03-22', 109, 5, 'Laptop');
+INSERT INTO watch_history VALUES ('W0024', 'V008', 'T002', '2025-01-27', 23, 3, 'Laptop');
+INSERT INTO watch_history VALUES ('W0025', 'V008', 'T013', '2025-02-11', 44, 4, 'Mobile');
+INSERT INTO watch_history VALUES ('W0026', 'V008', 'T015', '2025-03-07', 29, 4, 'Mobile');
+INSERT INTO watch_history VALUES ('W0027', 'V009', 'T003', '2025-02-04', 76, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0028', 'V009', 'T007', '2025-02-16', 56, NULL, 'Mobile');
+INSERT INTO watch_history VALUES ('W0029', 'V009', 'T016', '2025-03-29', 82, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0030', 'V010', 'T011', '2025-02-08', 69, 4, 'TV');
+INSERT INTO watch_history VALUES ('W0031', 'V010', 'T014', '2025-03-13', 115, 5, 'Laptop');
+INSERT INTO watch_history VALUES ('W0032', 'V010', 'T001', '2025-04-01', 118, 5, 'TV');
+INSERT INTO watch_history VALUES ('W0033', 'V011', 'T006', '2025-02-12', 32, 4, 'Mobile');
+INSERT INTO watch_history VALUES ('W0034', 'V011', 'T010', '2025-03-16', 97, 4, 'TV');
+INSERT INTO watch_history VALUES ('W0035', 'V011', 'T015', '2025-04-12', 17, NULL, 'Mobile');
+INSERT INTO watch_history VALUES ('W0036', 'V012', 'T012', '2025-02-18', 109, 4, 'TV');
+INSERT INTO watch_history VALUES ('W0037', 'V012', 'T016', '2025-04-05', 82, 5, 'TV');
+

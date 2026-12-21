@@ -1,34 +1,31 @@
-STRATOCRUX DATA — DATABASE FUNDAMENTALS + SQL PRACTICE LAB
-==========================================================
+STRATOCRUX INTERACTIVE SQL LAB V1 - UPLOAD GUIDE
 
-WHAT THIS RELEASE ADDS
-- data/sql/database-fundamentals.html: zero-prerequisite introduction to databases, DBMS, tables, rows, columns, data types, keys and relationships.
-- data/sql/practice-lab/index.html: guided SQL practice area with downloadable datasets, setup instructions and eight worked challenges.
-- data/sql/practice-lab/styles.css: responsive Practice Lab styling.
-- data/sql/practice-lab/datasets/: original synthetic datasets in three domains, each with CSVs, SQLite setup.sql and a data dictionary.
-- data/sql/practice-lab/datasets/practice-lab-solutions.sql: suggested solutions for the eight displayed challenges.
-- Updated data/sql/index.html: links to Database Fundamentals and Practice Lab.
-- Updated data/sql/styles.css: styling for the new learning-path entry card.
+This is a MERGE package, not a full website replacement.
 
-ORIGINAL DATA POLICY
-All records in the Commerce, Media and Marketing practice packs were generated specifically for StratoCrux. No external/public dataset or third-party data source was used. Names, titles, campaign names, customers, dates, metrics and activities are fictional. Email addresses and personal contact details are not included. The datasets are designed to be plausible for learning, not to represent actual business performance.
+1. Download and extract this ZIP.
+2. Open your local stratocrux-web repository in GitHub Desktop.
+3. Pull the latest main branch.
+4. Copy/merge the ZIP's data/sql/ folder into the repository's existing data/sql/ folder.
+5. Allow the included HTML/CSS files to be replaced.
+6. Add the new data/sql/sql-lab/ folder and its files.
+7. IMPORTANT: Keep these existing folders/files:
+   - data/assets/brand/
+   - data/sql/practice-lab/datasets/
+   - Existing data/sql/datasets/ (they can remain; download links have been removed from the learning pages)
+8. Commit with: Add StratoCrux interactive SQL Lab v1
+9. Push to GitHub. Cloudflare should deploy the stratocrux-data project.
 
-UPLOAD STEPS
-1. Extract this ZIP.
-2. Copy the included data/sql/ folder into the root of your stratocrux-web repository.
-3. Merge/replace the included files when prompted.
-4. Keep data/assets/brand/ and all other files outside data/sql unchanged.
-5. Commit and push to main. Cloudflare Pages should deploy the Data project automatically.
+OPEN AFTER DEPLOYMENT:
+https://stratocrux-data.pages.dev/sql/sql-lab/
 
-DATABASE SETUP
-- Each pack has its own setup.sql.
-- Run each setup script in a separate, new SQLite database.
-- The scripts recreate their own tables, so rerunning resets those tables in the selected database. Do not run them in a database that contains data you need to retain.
-- CSV files mirror the rows inserted by the setup scripts.
-- The existing eight SQL lessons and their existing learning dataset are not removed by this release.
+WHAT CHANGES:
+- Adds the SQL Lab page, app.js, worker.js, CSS and three PostgreSQL dataset setup scripts.
+- Updates the SQL Hub and guided Practice Lab to point to the in-browser SQL Lab.
+- Updates Database Fundamentals and all eight lesson pages with an Interactive SQL Lab link.
+- Removes the user-facing dataset download links from the SQL hub and guided Practice Lab.
 
-NEW PAGE URLS
-/sql/database-fundamentals.html
-/sql/practice-lab/
-
-Existing lesson URLs remain unchanged.
+RUNTIME:
+- PGlite 0.6.3 is loaded from jsDelivr.
+- CodeMirror 5.65.16 is loaded from cdnjs.
+- A first visit requires internet access to load these dependencies.
+- The database is an independent temporary browser sandbox. Refresh or Reset restores the original sample data.

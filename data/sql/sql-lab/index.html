@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write and execute PostgreSQL queries in the StratoCrux SQL Lab. Practise with an original synthetic Commerce database directly in your browser.">
+  <meta name="theme-color" content="#091516">
+  <title>Interactive SQL Lab | StratoCrux Data</title>
+  <link rel="icon" href="../../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="lab-header">
+  <a class="brand" href="../../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a>
+  <nav aria-label="SQL Lab navigation"><a href="../index.html">SQL HUB</a><a href="../practice-lab/">PRACTICE LAB</a><a href="../../index.html">DATA HOME</a></nav>
+</header>
+<main class="lab-shell">
+  <section class="lab-intro">
+    <div>
+      <p class="eyebrow">STRATOCRUX DATA / INTERACTIVE ENVIRONMENT</p>
+      <h1>SQL, MEET<br><em>HANDS-ON.</em></h1>
+      <p class="intro">Write a query. Run it. Inspect the result. Explore original Commerce, Media and Marketing datasets in a PostgreSQL sandbox that runs locally in your browser.</p>
+    </div>
+    <div class="engine-card">
+      <span class="engine-label">ENGINE</span>
+      <strong>POSTGRESQL</strong>
+      <span class="engine-sub">3 ORIGINAL DATA WORLDS / 12 TABLES</span><span class="engine-sub">PGLITE / WEBASSEMBLY</span>
+      <span class="engine-state" id="engineState"><i></i> CONNECTING TO DATABASE</span>
+    </div>
+  </section>
+
+  <section class="lab-notice" aria-label="Sandbox information">
+    <span class="notice-icon">◎</span>
+    <p><strong>Your sandbox, your rules.</strong> Each visitor gets an independent temporary database in their browser, with original Commerce, Media and Marketing sample data. Queries are not sent to a StratoCrux application server. Refreshing the page restores the original datasets.</p>
+  </section>
+
+  <section class="workspace" aria-label="SQL workspace">
+    <aside class="explorer panel">
+      <div class="panel-heading"><span>DATABASE EXPLORER</span><span class="live-dot" aria-hidden="true"></span></div>
+      <div class="database-name"><span class="db-icon">▤</span><div><strong>stratocrux_lab</strong><small>POSTGRESQL / PUBLIC</small></div></div>
+      <div class="explorer-caption">TABLES <span id="tableCount">LOADING</span></div>
+      <div id="tableList" class="table-list"><p class="muted small">Loading database schema…</p></div>
+      <div class="explorer-help">Select a table to load a preview query into the editor.</div>
+    </aside>
+
+    <section class="editor-column">
+      <div class="panel editor-panel">
+        <div class="panel-heading editor-heading"><span>QUERY EDITOR</span><span class="editor-shortcut">CTRL / ⌘ + ENTER TO RUN</span></div>
+        <div class="editor-toolbar">
+          <label class="example-picker" for="exampleSelect"><span>STARTER QUERY</span>
+            <select id="exampleSelect">
+              <option value="starter">Browse recent orders</option>
+              <option value="customers">Explore customers</option>
+              <option value="filter">Filter delivered orders</option>
+              <option value="group">Count orders by status</option>
+              <option value="join">Join orders to customers</option>
+              <option value="revenue">Revenue by product category</option>
+              <option value="media">Documentary titles (Media)</option>
+              <option value="marketing">Budget by channel (Marketing)</option>
+            </select>
+          </label>
+          <button class="quiet-button" id="clearButton" type="button">CLEAR</button>
+        </div>
+        <div class="editor-frame"><textarea id="sqlInput" spellcheck="false" aria-label="SQL query editor">SELECT
+    order_id,
+    order_date,
+    order_status,
+    order_total
+FROM orders
+ORDER BY order_date DESC
+LIMIT 10;</textarea></div>
+        <div class="editor-actions">
+          <button class="run-button" id="runButton" type="button" disabled><span>▶</span> RUN QUERY</button>
+          <button class="reset-button" id="resetButton" type="button" disabled>↻ RESET DATABASE</button>
+          <span class="editor-hint" id="runHint">Preparing your database…</span>
+        </div>
+      </div>
+
+      <div class="panel results-panel">
+        <div class="panel-heading results-heading"><span>QUERY OUTPUT</span><span id="resultMeta">WAITING FOR QUERY</span></div>
+        <div id="resultOutput" class="result-output">
+          <div class="empty-state"><span class="empty-symbol">{ }</span><strong>Your results will appear here.</strong><p>Run the starter query or choose a table from the Database Explorer.</p></div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="lab-bottom-grid">
+    <article class="panel quick-start">
+      <p class="eyebrow">GOOD PLACE TO BEGIN</p>
+      <h2>EXPLORE THE<br><em>DATA FIRST.</em></h2>
+      <p>Try selecting a table from the explorer, then run a simple SELECT query. The Commerce, Media and Marketing tables live together in this learning database.</p>
+      <div class="quick-examples"><button type="button" data-query="SELECT * FROM customers LIMIT 10;">VIEW CUSTOMERS ↗</button><button type="button" data-query="SELECT * FROM products ORDER BY unit_price DESC;">VIEW PRODUCTS ↗</button></div>
+    </article>
+    <article class="panel lab-rules">
+      <p class="eyebrow">ABOUT THIS SANDBOX</p>
+      <h2>SAFE TO<br><em>EXPERIMENT.</em></h2>
+      <ul>
+        <li>Full PostgreSQL query engine in the browser.</li>
+        <li>Three original datasets: Commerce, Media and Marketing.</li>
+        <li>SELECT, JOIN, GROUP BY, CTEs, window functions and data changes are supported.</li>
+        <li>Reset restores the original Commerce dataset.</li>
+        <li>Queries have an execution timeout and result display limit.</li>
+      </ul>
+      <a href="../practice-lab/">EXPLORE GUIDED PRACTICE CHALLENGES ↗</a>
+    </article>
+  </section>
+</main>
+<footer><a class="brand" href="../../index.html"><img class="brand-logo" src="../../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>INTERACTIVE SQL LAB / POSTGRESQL</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>
+</body>
+</html>
