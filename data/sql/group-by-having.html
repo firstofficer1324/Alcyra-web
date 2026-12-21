@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="GROUP BY and HAVING explained with clear SQL examples, result tables, business scenarios and practice exercises from StratoCrux Data.">
+<meta name="theme-color" content="#091516"><title>GROUP BY and HAVING | StratoCrux Data SQL</title>
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><nav aria-label="SQL navigation"><a href="index.html">SQL HUB</a><a href="../index.html">DATA HOME</a></nav></header>
+<main class="wrap">
+<div class="crumbs"><a href="../index.html">STRATOCRUX DATA</a> / <a href="index.html">SQL</a> / LESSON 004</div>
+<section class="lesson-hero"><p class="eyebrow">SQL / LESSON 004 · GROUPING AND FILTERING</p><h1>GROUP BY<br><em>& HAVING.</em></h1><p class="intro">Turn individual records into category-level summaries, then filter those summaries to find the groups that matter.</p><div class="meta"><span>BEGINNER → INTERMEDIATE</span><span>10–12 MIN READ</span><span>SQL PRACTICE</span></div></section>
+<div class="lesson-layout"><article class="article">
+<p>An aggregate gives you one summary for the rows it receives. <strong>GROUP BY</strong> lets you calculate separate summaries for each category, such as each city, order status or customer segment.</p>
+<div class="note"><b>Business question</b><br>Which cities generate the highest order value, and which cities have at least two orders?</div>
+<h2>1. Group rows into categories</h2><p>Start by selecting a category and one or more aggregate measures. Every selected column that is not aggregated should normally appear in the GROUP BY list.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 01</span><span>ORDERS PER CITY</span></div><pre><span class="kw">SELECT</span>
+    city,
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> order_count,
+    <span class="kw">SUM</span>(amount) <span class="kw">AS</span> total_value,
+    <span class="kw">AVG</span>(amount) <span class="kw">AS</span> average_value
+<span class="kw">FROM</span> orders
+<span class="kw">GROUP BY</span> city
+<span class="kw">ORDER BY</span> total_value <span class="kw">DESC</span>;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>city</th><th>order_count</th><th>total_value</th><th>average_value</th></tr></thead><tbody><tr><td>Bengaluru</td><td>2</td><td>1680.00</td><td>840.00</td></tr><tr><td>Delhi</td><td>1</td><td>1490.00</td><td>1490.00</td></tr><tr><td>Chennai</td><td>1</td><td>1120.00</td><td>1120.00</td></tr><tr><td>Pune</td><td>1</td><td>920.00</td><td>920.00</td></tr><tr><td>Mumbai</td><td>1</td><td>780.00</td><td>780.00</td></tr></tbody></table></div>
+<p>The result has one row per city. Bengaluru appears twice in the source table, but GROUP BY collects those two orders into one summary row.</p>
+<h2>2. Add more than one grouping column</h2><p>You can group by multiple columns to create a more detailed breakdown. Here we summarise order counts and values by both status and city.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 02</span><span>STATUS AND CITY</span></div><pre><span class="kw">SELECT</span>
+    status,
+    city,
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> order_count,
+    <span class="kw">SUM</span>(amount) <span class="kw">AS</span> total_value
+<span class="kw">FROM</span> orders
+<span class="kw">GROUP BY</span> status, city
+<span class="kw">ORDER BY</span> status, city;</pre></div>
+<p>Each unique status-and-city combination becomes its own group. This can be useful for a compact operational report.</p>
+<h2>3. WHERE filters rows before grouping</h2><p>Use WHERE when the condition applies to individual source rows. For example, exclude cancelled orders before creating city summaries.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 03</span><span>EXCLUDE CANCELLED ORDERS</span></div><pre><span class="kw">SELECT</span> city, <span class="kw">SUM</span>(amount) <span class="kw">AS</span> active_order_value
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status &lt;&gt; <span class="str">'Cancelled'</span>
+<span class="kw">GROUP BY</span> city
+<span class="kw">ORDER BY</span> active_order_value <span class="kw">DESC</span>;</pre></div>
+<p>Because the cancelled order is removed before grouping, Bengaluru has one remaining order valued at 1,250.00.</p>
+<h2>4. HAVING filters groups</h2><p>Use HAVING when the condition applies to an aggregate result. For example, return only cities with at least two orders.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 04</span><span>ONLY CITIES WITH 2+ ORDERS</span></div><pre><span class="kw">SELECT</span>
+    city,
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> order_count,
+    <span class="kw">SUM</span>(amount) <span class="kw">AS</span> total_value
+<span class="kw">FROM</span> orders
+<span class="kw">GROUP BY</span> city
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 2;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>city</th><th>order_count</th><th>total_value</th></tr></thead><tbody><tr><td>Bengaluru</td><td>2</td><td>1680.00</td></tr></tbody></table></div>
+<div class="note"><b>WHERE versus HAVING</b><br>WHERE removes individual rows before groups are calculated. HAVING removes completed groups after the aggregate calculations.</div>
+<h2>5. A useful mental model for query order</h2><p>For this pattern, think of the logical processing sequence as:</p><div class="table-wrap"><table><thead><tr><th>Stage</th><th>Purpose</th></tr></thead><tbody><tr><td>FROM</td><td>Read the source table(s)</td></tr><tr><td>WHERE</td><td>Filter individual rows</td></tr><tr><td>GROUP BY</td><td>Form groups</td></tr><tr><td>HAVING</td><td>Filter groups using aggregate conditions</td></tr><tr><td>SELECT</td><td>Choose output columns and calculations</td></tr><tr><td>ORDER BY</td><td>Sort the final result</td></tr></tbody></table></div>
+<h2>6. Common mistakes</h2><ul><li>Putting an aggregate condition such as COUNT(*) &gt; 1 in WHERE instead of HAVING.</li><li>Selecting a regular column that is neither grouped nor aggregated.</li><li>Grouping at the wrong level. Adding customer or date can create more groups than intended.</li><li>Assuming GROUP BY sorts the output. Use ORDER BY when you need a defined order.</li></ul>
+<div class="challenge"><p class="eyebrow">YOUR TURN / QUICK PRACTICE</p><h3>Find order statuses with at least two orders.</h3><p>Return status, order count and total order value. Show only groups with two or more orders.</p><details><summary>REVEAL A POSSIBLE ANSWER</summary><div class="codebox"><div class="codehead"><span>ANSWER</span><span>GROUP STATUS COUNTS</span></div><pre><span class="kw">SELECT</span>
+    status,
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> order_count,
+    <span class="kw">SUM</span>(amount) <span class="kw">AS</span> total_value
+<span class="kw">FROM</span> orders
+<span class="kw">GROUP BY</span> status
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 2;</pre></div><p>Shipped has 3 orders worth 3,660.00. Pending has 2 orders worth 1,900.00. Cancelled is excluded because it has only one order.</p></details></div>
+<div class="note"><b>Lesson takeaway</b><br>GROUP BY and HAVING is most useful when you understand the question it answers, the shape of the result and the limitations of the query. Practise changing one part of the example at a time so you can predict what will happen.</div>
+<div class="lesson-pager"><a href="aggregate-functions.html">← PREVIOUS: LESSON 003 · AGGREGATE FUNCTIONS</a></div>
+<a class="next-card" href="sql-joins.html"><small>NEXT / LESSON 005</small><b>SQL JOINS</b><span>Continue building your SQL toolkit ↗</span></a>
+</article><aside class="sidebar"><h3>SQL LEARNING TRACK</h3><a href="index.html">SQL learning hub</a><a class="" href="select-from-where.html">001 · SELECT, FROM & WHERE</a><a class="" href="order-by-limit.html">002 · ORDER BY & LIMIT</a><a class="" href="aggregate-functions.html">003 · AGGREGATE FUNCTIONS</a><a class="active" href="group-by-having.html">004 · GROUP BY & HAVING</a><a class="" href="sql-joins.html">005 · SQL JOINS</a><a class="" href="case-data-cleaning.html">006 · CASE & DATA CLEANING</a><a class="" href="subqueries-ctes.html">007 · SUBQUERIES & CTEs</a><a class="" href="window-functions.html">008 · WINDOW FUNCTIONS</a><p>Work through the lessons in sequence, then revisit them as reference guides when solving a real data problem.</p><a href="datasets/setup-stratocrux.sql" download>↓ DOWNLOAD PRACTICE DATABASE</a></aside></div>
+</main><footer><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL / LESSON 004</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>
+</body></html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CASE and Data Cleaning explained with clear SQL examples, result tables, business scenarios and practice exercises from StratoCrux Data.">
+<meta name="theme-color" content="#091516"><title>CASE and Data Cleaning | StratoCrux Data SQL</title>
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><nav aria-label="SQL navigation"><a href="index.html">SQL HUB</a><a href="../index.html">DATA HOME</a></nav></header>
+<main class="wrap">
+<div class="crumbs"><a href="../index.html">STRATOCRUX DATA</a> / <a href="index.html">SQL</a> / LESSON 006</div>
+<section class="lesson-hero"><p class="eyebrow">SQL / LESSON 006 · CONDITIONAL LOGIC AND DATA QUALITY</p><h1>CASE &amp;<br><em>DATA CLEANING.</em></h1><p class="intro">Add conditional labels to query results and prepare messy text and missing values for reliable analysis.</p><div class="meta"><span>BEGINNER → INTERMEDIATE</span><span>10–12 MIN READ</span><span>SQL PRACTICE</span></div></section>
+<div class="lesson-layout"><article class="article">
+<p>Real datasets are not always ready for analysis. Text may contain extra spaces, inconsistent letter casing and blank fields. CASE adds conditional logic, while cleaning functions help standardise values without losing sight of the original data.</p>
+<div class="note"><b>Business question</b><br>Classify orders into useful categories and prepare inconsistent customer contact fields for reporting.</div>
+<h2>1. CASE creates conditional results</h2><p>CASE evaluates conditions in order and returns the result for the first condition that is true. It is similar to an IF / ELSE IF / ELSE structure.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 01</span><span>CLASSIFY ORDER VALUE</span></div><pre><span class="kw">SELECT</span>
+    order_id,
+    amount,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> amount &gt;= 1200 <span class="kw">THEN</span> <span class="str">'High'</span>
+        <span class="kw">WHEN</span> amount &gt;= 800 <span class="kw">THEN</span> <span class="str">'Medium'</span>
+        <span class="kw">ELSE</span> <span class="str">'Low'</span>
+    <span class="kw">END AS</span> order_band
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> order_id;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>order_id</th><th>amount</th><th>order_band</th></tr></thead><tbody><tr><td>1001</td><td>1250.00</td><td>High</td></tr><tr><td>1002</td><td>780.00</td><td>Low</td></tr><tr><td>1003</td><td>1490.00</td><td>High</td></tr><tr><td>1004</td><td>430.00</td><td>Low</td></tr><tr><td>1005</td><td>920.00</td><td>Medium</td></tr><tr><td>1006</td><td>1120.00</td><td>Medium</td></tr></tbody></table></div>
+<p>Conditions are checked from top to bottom. Put the most specific or highest threshold first, as shown above. ELSE handles rows that did not match an earlier condition.</p>
+<h2>2. Standardise text with TRIM, UPPER and LOWER</h2><p>The raw_customer_contacts table intentionally contains inconsistent spaces and letter casing. TRIM removes leading and trailing spaces. UPPER and LOWER standardise text casing.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 02</span><span>CLEAN TEXT FIELDS</span></div><pre><span class="kw">SELECT</span>
+    <span class="kw">UPPER</span>(<span class="kw">TRIM</span>(customer_name_raw)) <span class="kw">AS</span> customer_name,
+    <span class="kw">LOWER</span>(<span class="kw">TRIM</span>(email_raw)) <span class="kw">AS</span> email,
+    <span class="kw">TRIM</span>(city_raw) <span class="kw">AS</span> city
+<span class="kw">FROM</span> raw_customer_contacts;</pre></div>
+<p>This removes the extra spaces and normalises email addresses to lowercase. It does not change the original source table because this is a SELECT query.</p>
+<h2>3. Turn blanks into NULL, then supply a display value</h2><p>A blank string and NULL are different. NULL represents missing or unknown information. Use NULLIF to convert an empty cleaned string into NULL, and COALESCE to display a fallback when a value is NULL.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 03</span><span>NORMALISE MISSING CONTACT DETAILS</span></div><pre><span class="kw">SELECT</span>
+    <span class="kw">UPPER</span>(<span class="kw">TRIM</span>(customer_name_raw)) <span class="kw">AS</span> customer_name,
+    <span class="kw">COALESCE</span>(
+        <span class="kw">NULLIF</span>(<span class="kw">LOWER</span>(<span class="kw">TRIM</span>(email_raw)), <span class="str">''</span>),
+        <span class="str">'Not provided'</span>
+    ) <span class="kw">AS</span> email_display,
+    <span class="kw">COALESCE</span>(
+        <span class="kw">NULLIF</span>(<span class="kw">TRIM</span>(phone_raw), <span class="str">''</span>),
+        <span class="str">'Not provided'</span>
+    ) <span class="kw">AS</span> phone_display
+<span class="kw">FROM</span> raw_customer_contacts;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>customer_name</th><th>email_display</th><th>phone_display</th></tr></thead><tbody><tr><td>ASHA</td><td>asha@example.com</td><td>Not provided</td></tr><tr><td>KABIR</td><td>kabir@example.com</td><td>Not provided</td></tr><tr><td>MIRA</td><td>Not provided</td><td>9876543210</td></tr><tr><td>DEV</td><td>Not provided</td><td>Not provided</td></tr><tr><td>LEELA</td><td>leela@example.com</td><td>Not provided</td></tr></tbody></table></div>
+<p>COALESCE returns the first non-NULL argument. NULLIF returns NULL when its two arguments are equal. Together, they are useful for handling blank strings in reports.</p>
+<h2>4. Check for NULL correctly</h2><p>Do not compare NULL using <code>= NULL</code> or <code>&lt;&gt; NULL</code>. Use <strong>IS NULL</strong> or <strong>IS NOT NULL</strong>.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 04</span><span>FIND MISSING EMAILS</span></div><pre><span class="kw">SELECT</span> customer_id_raw, customer_name_raw
+<span class="kw">FROM</span> raw_customer_contacts
+<span class="kw">WHERE</span> email_raw <span class="kw">IS NULL</span>;</pre></div>
+<div class="note"><b>Cleaning versus replacing</b><br>TRIM, LOWER and COALESCE in a SELECT query change the displayed result, not the stored source values. Updating the actual table is a separate operation. Keep a raw copy and validate cleaned results before writing changes back.</div>
+<h2>5. Combine CASE with aggregates</h2><p>Once you have a CASE expression, you can group by the resulting category to count how many orders fall into each band.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 05</span><span>COUNT ORDERS BY VALUE BAND</span></div><pre><span class="kw">SELECT</span>
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> amount &gt;= 1200 <span class="kw">THEN</span> <span class="str">'High'</span>
+        <span class="kw">WHEN</span> amount &gt;= 800 <span class="kw">THEN</span> <span class="str">'Medium'</span>
+        <span class="kw">ELSE</span> <span class="str">'Low'</span>
+    <span class="kw">END AS</span> order_band,
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> order_count
+<span class="kw">FROM</span> orders
+<span class="kw">GROUP BY</span>
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> amount &gt;= 1200 <span class="kw">THEN</span> <span class="str">'High'</span>
+        <span class="kw">WHEN</span> amount &gt;= 800 <span class="kw">THEN</span> <span class="str">'Medium'</span>
+        <span class="kw">ELSE</span> <span class="str">'Low'</span>
+    <span class="kw">END</span>;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>order_band</th><th>order_count</th></tr></thead><tbody><tr><td>High</td><td>2</td></tr><tr><td>Low</td><td>2</td></tr><tr><td>Medium</td><td>2</td></tr></tbody></table></div>
+<h2>6. Common mistakes</h2><ul><li>Using <code>= NULL</code> instead of IS NULL.</li><li>Assuming blank text is the same as NULL.</li><li>Using ELSE too early or arranging CASE thresholds in the wrong order.</li><li>Overwriting raw data before checking the cleaned output.</li><li>Assuming TRIM removes internal spaces. It typically removes leading and trailing spaces only.</li></ul>
+<div class="challenge"><p class="eyebrow">YOUR TURN / QUICK PRACTICE</p><h3>Label each order as Open or Closed.</h3><p>Treat Shipped and Cancelled as Closed. Treat all other statuses as Open. Return order_id, status and the new label.</p><details><summary>REVEAL A POSSIBLE ANSWER</summary><div class="codebox"><div class="codehead"><span>ANSWER</span><span>CASE STATUS LABEL</span></div><pre><span class="kw">SELECT</span>
+    order_id,
+    status,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> status <span class="kw">IN</span> (<span class="str">'Shipped'</span>, <span class="str">'Cancelled'</span>) <span class="kw">THEN</span> <span class="str">'Closed'</span>
+        <span class="kw">ELSE</span> <span class="str">'Open'</span>
+    <span class="kw">END AS</span> status_group
+<span class="kw">FROM</span> orders;</pre></div><p>The three shipped orders and the cancelled order are Closed. The two pending orders are Open.</p></details></div>
+<div class="note"><b>Lesson takeaway</b><br>CASE and Data Cleaning is most useful when you understand the question it answers, the shape of the result and the limitations of the query. Practise changing one part of the example at a time so you can predict what will happen.</div>
+<div class="lesson-pager"><a href="sql-joins.html">← PREVIOUS: LESSON 005 · SQL JOINS</a></div>
+<a class="next-card" href="subqueries-ctes.html"><small>NEXT / LESSON 007</small><b>SUBQUERIES & CTEs</b><span>Continue building your SQL toolkit ↗</span></a>
+</article><aside class="sidebar"><h3>SQL LEARNING TRACK</h3><a href="index.html">SQL learning hub</a><a class="" href="select-from-where.html">001 · SELECT, FROM & WHERE</a><a class="" href="order-by-limit.html">002 · ORDER BY & LIMIT</a><a class="" href="aggregate-functions.html">003 · AGGREGATE FUNCTIONS</a><a class="" href="group-by-having.html">004 · GROUP BY & HAVING</a><a class="" href="sql-joins.html">005 · SQL JOINS</a><a class="active" href="case-data-cleaning.html">006 · CASE & DATA CLEANING</a><a class="" href="subqueries-ctes.html">007 · SUBQUERIES & CTEs</a><a class="" href="window-functions.html">008 · WINDOW FUNCTIONS</a><p>Work through the lessons in sequence, then revisit them as reference guides when solving a real data problem.</p><a href="datasets/setup-stratocrux.sql" download>↓ DOWNLOAD PRACTICE DATABASE</a></aside></div>
+</main><footer><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL / LESSON 006</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>
+</body></html>

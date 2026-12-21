@@ -21,25 +21,29 @@
   <section class="hero wrap">
     <p class="eyebrow">STRATOCRUX DATA / LEARNING TRACK 002</p>
     <h1>SQL, FROM<br><em>FIRST QUERY.</em></h1>
-    <p class="intro">Learn how to ask better questions of data. Start by selecting and filtering records, then build towards sorting, summarising, grouping, joining and analysing information across tables.</p>
+    <p class="intro">Learn how to ask better questions of data. Follow eight connected lessons, from your first SELECT statement to joins, data cleaning, CTEs and window functions.</p>
     <div class="meta"><span>BEGINNER FRIENDLY</span><span>CONCEPTS + EXAMPLES</span><span>REAL-WORLD PRACTICE</span></div>
     <div class="dataset-links">
       <a href="datasets/orders.csv" download>DOWNLOAD PRACTICE CSV ↓</a>
-      <a href="datasets/orders.sql" download>DOWNLOAD SQL SETUP SCRIPT ↓</a>
+      <a href="datasets/setup-stratocrux.sql" download>DOWNLOAD FULL PRACTICE DATABASE ↓</a>
+      <a href="datasets/customers.csv" download>CUSTOMERS CSV ↓</a>
+      <a href="datasets/products.csv" download>PRODUCTS CSV ↓</a>
+      <a href="datasets/order_items.csv" download>ORDER ITEMS CSV ↓</a>
+      <a href="datasets/raw_customer_contacts.csv" download>RAW CONTACTS CSV ↓</a>
     </div>
   </section>
 
   <section class="section wrap" id="curriculum">
     <div class="section-head"><div><p class="eyebrow">01 / THE LEARNING PATH</p><h2>BUILD THE SKILL.<br><em>ONE QUERY AT A TIME.</em></h2></div><p>Follow the sequence to build a strong foundation. Each lesson starts with a question, explains the SQL, shows the result and gives you a challenge to solve.</p></div>
     <div class="grid">
-      <a class="card" href="select-from-where.html"><span class="num">LESSON 001 / FOUNDATIONS</span><h3>SELECT, FROM &amp; WHERE</h3><p>Choose a table, retrieve the columns you need and filter rows to answer a specific question.</p><span class="link">REVISIT LESSON 001 ↗</span></a>
-      <a class="card" href="order-by-limit.html"><span class="num">LESSON 002 / SORTING</span><h3>ORDER BY &amp; LIMIT</h3><p>Sort query results, rank values from highest to lowest and return only the rows you need.</p><span class="link">START LESSON 002 ↗</span></a>
-      <article class="card disabled"><span class="num">LESSON 003 / COMING NEXT</span><h3>AGGREGATE FUNCTIONS</h3><p>Summarise records with COUNT, SUM, AVG, MIN and MAX.</p><span class="status">UP NEXT</span></article>
-      <article class="card disabled"><span class="num">LESSON 004 / COMING NEXT</span><h3>GROUP BY &amp; HAVING</h3><p>Group records into meaningful categories and filter the resulting summaries.</p><span class="status">UP NEXT</span></article>
-      <article class="card disabled"><span class="num">LESSON 005 / COMING NEXT</span><h3>JOINS</h3><p>Combine related tables and understand INNER, LEFT, RIGHT and FULL join concepts.</p><span class="status">UP NEXT</span></article>
-      <article class="card disabled"><span class="num">LESSON 006 / COMING NEXT</span><h3>CASE &amp; DATA CLEANING</h3><p>Build conditional logic, handle missing values and make raw data more useful.</p><span class="status">UP NEXT</span></article>
-      <article class="card disabled"><span class="num">LESSON 007 / COMING NEXT</span><h3>SUBQUERIES &amp; CTEs</h3><p>Break complex questions into smaller, readable query steps.</p><span class="status">UP NEXT</span></article>
-      <article class="card disabled"><span class="num">LESSON 008 / COMING NEXT</span><h3>WINDOW FUNCTIONS</h3><p>Compare rows, rank records and calculate running totals without collapsing detail.</p><span class="status">UP NEXT</span></article>
+      <a class="card" href="select-from-where.html"><span class="num">LESSON 001 / FOUNDATIONS</span><h3>SELECT, FROM &amp; WHERE</h3><p>Choose a table, retrieve the columns you need and filter rows to answer a specific question.</p><span class="link">OPEN LESSON 001 ↗</span></a>
+      <a class="card" href="order-by-limit.html"><span class="num">LESSON 002 / SORTING</span><h3>ORDER BY &amp; LIMIT</h3><p>Sort query results, rank values and return only the rows you need.</p><span class="link">OPEN LESSON 002 ↗</span></a>
+      <a class="card" href="aggregate-functions.html"><span class="num">LESSON 003 / SUMMARISING</span><h3>AGGREGATE FUNCTIONS</h3><p>Summarise records with COUNT, SUM, AVG, MIN and MAX.</p><span class="link">OPEN LESSON 003 ↗</span></a>
+      <a class="card" href="group-by-having.html"><span class="num">LESSON 004 / GROUPING</span><h3>GROUP BY &amp; HAVING</h3><p>Group records into meaningful categories and filter the resulting summaries.</p><span class="link">OPEN LESSON 004 ↗</span></a>
+      <a class="card" href="sql-joins.html"><span class="num">LESSON 005 / RELATIONAL DATA</span><h3>SQL JOINS</h3><p>Combine related tables and understand INNER, LEFT, RIGHT and FULL join concepts.</p><span class="link">OPEN LESSON 005 ↗</span></a>
+      <a class="card" href="case-data-cleaning.html"><span class="num">LESSON 006 / DATA QUALITY</span><h3>CASE &amp; DATA CLEANING</h3><p>Build conditional logic, standardise text and handle missing values.</p><span class="link">OPEN LESSON 006 ↗</span></a>
+      <a class="card" href="subqueries-ctes.html"><span class="num">LESSON 007 / QUERY STRUCTURE</span><h3>SUBQUERIES &amp; CTEs</h3><p>Break complex questions into smaller, readable query steps.</p><span class="link">OPEN LESSON 007 ↗</span></a>
+      <a class="card" href="window-functions.html"><span class="num">LESSON 008 / ANALYTICS</span><h3>WINDOW FUNCTIONS</h3><p>Compare rows, rank records and calculate running totals without collapsing detail.</p><span class="link">OPEN LESSON 008 ↗</span></a>
     </div>
   </section>
 
@@ -52,12 +56,12 @@
         <div class="path-item"><span>STEP 03</span><b>Inspect</b><p>See the input table and the result it produces.</p></div>
         <div class="path-item"><span>STEP 04</span><b>Practise</b><p>Try a short challenge and check your reasoning.</p></div>
       </div>
-      <div class="sql-callout"><strong>Our approach:</strong> learn the logic behind the query, not just a pattern to memorise. We'll use practical datasets and operational examples as the learning path grows.</div>
+      <div class="sql-callout"><strong>Our approach:</strong> learn the logic behind the query, not just a pattern to memorise. Use the linked practice database to explore customers, orders, products, order lines and intentionally messy contact records.</div>
     </div>
   </section>
 
   <section class="section wrap">
-    <div class="banner"><div><h3>Ready for your next query?</h3><p>Start at the foundation or continue with sorting and limiting results.</p></div><a class="button" href="order-by-limit.html">CONTINUE TO LESSON 002 ↗</a></div>
+    <div class="banner"><div><h3>Ready for your next query?</h3><p>Start at the foundation or continue with sorting and limiting results.</p></div><a class="button" href="aggregate-functions.html">START LESSON 003 ↗</a></div>
   </section>
 </main>
 <footer><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL LEARNING TRACK / 002</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>

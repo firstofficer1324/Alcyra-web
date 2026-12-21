@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Aggregate Functions explained with clear SQL examples, result tables, business scenarios and practice exercises from StratoCrux Data.">
+<meta name="theme-color" content="#091516"><title>Aggregate Functions | StratoCrux Data SQL</title>
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><nav aria-label="SQL navigation"><a href="index.html">SQL HUB</a><a href="../index.html">DATA HOME</a></nav></header>
+<main class="wrap">
+<div class="crumbs"><a href="../index.html">STRATOCRUX DATA</a> / <a href="index.html">SQL</a> / LESSON 003</div>
+<section class="lesson-hero"><p class="eyebrow">SQL / LESSON 003 · SUMMARISING DATA</p><h1>AGGREGATE<br><em>FUNCTIONS.</em></h1><p class="intro">Summarise many rows into useful measures. Learn to count records, calculate totals and averages, and find the minimum and maximum values.</p><div class="meta"><span>BEGINNER → INTERMEDIATE</span><span>10–12 MIN READ</span><span>SQL PRACTICE</span></div></section>
+<div class="lesson-layout"><article class="article">
+<p>Before grouping records into categories, learn how to summarise a whole set of rows. Aggregate functions turn many values into a small number of useful measures.</p>
+<div class="note"><b>Business question</b><br>How many orders are in the table? What is their total value and average value? What changes when we look only at shipped orders?</div>
+<h2>1. What is an aggregate?</h2><p>An aggregate function calculates one result from multiple input rows. The most common functions are <strong>COUNT, SUM, AVG, MIN</strong> and <strong>MAX</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th>Function</th><th>What it returns</th><th>Example</th></tr></thead><tbody><tr><td>COUNT(*)</td><td>Number of rows</td><td>COUNT(*)</td></tr><tr><td>COUNT(column)</td><td>Number of non-NULL values in a column</td><td>COUNT(amount)</td></tr><tr><td>SUM(column)</td><td>Total of numeric values</td><td>SUM(amount)</td></tr><tr><td>AVG(column)</td><td>Arithmetic mean of numeric values</td><td>AVG(amount)</td></tr><tr><td>MIN(column)</td><td>Smallest value</td><td>MIN(amount)</td></tr><tr><td>MAX(column)</td><td>Largest value</td><td>MAX(amount)</td></tr></tbody></table></div>
+<h2>2. Summarise the full orders table</h2><p>Use all six order records in the practice database. This query returns a single summary row.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 01</span><span>ONE SUMMARY ROW</span></div><pre><span class="kw">SELECT</span>
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> order_count,
+    <span class="kw">SUM</span>(amount) <span class="kw">AS</span> total_order_value,
+    <span class="kw">AVG</span>(amount) <span class="kw">AS</span> average_order_value,
+    <span class="kw">MIN</span>(amount) <span class="kw">AS</span> smallest_order,
+    <span class="kw">MAX</span>(amount) <span class="kw">AS</span> largest_order
+<span class="kw">FROM</span> orders;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>order_count</th><th>total_order_value</th><th>average_order_value</th><th>smallest_order</th><th>largest_order</th></tr></thead><tbody><tr><td>6</td><td>5990.00</td><td>998.33</td><td>430.00</td><td>1490.00</td></tr></tbody></table></div>
+<p><strong>AS</strong> gives a result column a readable alias. The average is shown rounded to two decimals for display; the database may retain additional decimal places.</p>
+<h2>3. Filter rows before aggregating</h2><p>Aggregates can work on a filtered subset. The WHERE clause removes rows first; the aggregate functions calculate over the remaining rows.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 02</span><span>SHIPPED ORDERS ONLY</span></div><pre><span class="kw">SELECT</span>
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> shipped_order_count,
+    <span class="kw">SUM</span>(amount) <span class="kw">AS</span> shipped_value,
+    <span class="kw">AVG</span>(amount) <span class="kw">AS</span> average_shipped_value
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="str">'Shipped'</span>;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>shipped_order_count</th><th>shipped_value</th><th>average_shipped_value</th></tr></thead><tbody><tr><td>3</td><td>3660.00</td><td>1220.00</td></tr></tbody></table></div>
+<h2>4. COUNT(*) versus COUNT(column)</h2><p><strong>COUNT(*)</strong> counts rows. <strong>COUNT(email)</strong>, for example, counts only rows where email is not NULL. This distinction matters when working with incomplete data.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 03</span><span>COUNT NON-NULL VALUES</span></div><pre><span class="kw">SELECT</span>
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> all_rows,
+    <span class="kw">COUNT</span>(email_raw) <span class="kw">AS</span> rows_with_email
+<span class="kw">FROM</span> raw_customer_contacts;</pre></div>
+<p>In our raw contact table, all five rows are counted by COUNT(*), while the row with a NULL email is excluded from COUNT(email_raw). A blank string is not NULL, so it is still counted unless you clean it first.</p>
+<h2>5. DISTINCT inside an aggregate</h2><p>Use DISTINCT when you want to count unique values rather than every occurrence.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 04</span><span>UNIQUE CITIES</span></div><pre><span class="kw">SELECT</span> <span class="kw">COUNT</span>(<span class="kw">DISTINCT</span> city) <span class="kw">AS</span> unique_cities
+<span class="kw">FROM</span> orders;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>unique_cities</th></tr></thead><tbody><tr><td>5</td></tr></tbody></table></div>
+<h2>6. NULLs and aggregate functions</h2><ul><li>Most aggregate functions ignore NULL inputs.</li><li>COUNT(*) still counts a row even when some columns in it are NULL.</li><li>SUM and AVG return NULL when there are no non-NULL values to calculate from.</li><li>Use COALESCE when you deliberately want to display a fallback value, but do not confuse a fallback with the original data.</li></ul>
+<div class="challenge"><p class="eyebrow">YOUR TURN / QUICK PRACTICE</p><h3>Calculate the value of pending orders.</h3><p>Return the number of pending orders and their combined amount. Use one query.</p><details><summary>REVEAL A POSSIBLE ANSWER</summary><div class="codebox"><div class="codehead"><span>ANSWER</span><span>PENDING ORDER SUMMARY</span></div><pre><span class="kw">SELECT</span>
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> pending_count,
+    <span class="kw">SUM</span>(amount) <span class="kw">AS</span> pending_value
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="str">'Pending'</span>;</pre></div><p>There are 2 pending orders with a combined value of 1,900.00.</p></details></div>
+<div class="note"><b>Lesson takeaway</b><br>Aggregate Functions is most useful when you understand the question it answers, the shape of the result and the limitations of the query. Practise changing one part of the example at a time so you can predict what will happen.</div>
+<div class="lesson-pager"><a href="order-by-limit.html">← PREVIOUS: LESSON 002 · ORDER BY & LIMIT</a></div>
+<a class="next-card" href="group-by-having.html"><small>NEXT / LESSON 004</small><b>GROUP BY & HAVING</b><span>Continue building your SQL toolkit ↗</span></a>
+</article><aside class="sidebar"><h3>SQL LEARNING TRACK</h3><a href="index.html">SQL learning hub</a><a class="" href="select-from-where.html">001 · SELECT, FROM & WHERE</a><a class="" href="order-by-limit.html">002 · ORDER BY & LIMIT</a><a class="active" href="aggregate-functions.html">003 · AGGREGATE FUNCTIONS</a><a class="" href="group-by-having.html">004 · GROUP BY & HAVING</a><a class="" href="sql-joins.html">005 · SQL JOINS</a><a class="" href="case-data-cleaning.html">006 · CASE & DATA CLEANING</a><a class="" href="subqueries-ctes.html">007 · SUBQUERIES & CTEs</a><a class="" href="window-functions.html">008 · WINDOW FUNCTIONS</a><p>Work through the lessons in sequence, then revisit them as reference guides when solving a real data problem.</p><a href="datasets/setup-stratocrux.sql" download>↓ DOWNLOAD PRACTICE DATABASE</a></aside></div>
+</main><footer><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL / LESSON 003</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>
+</body></html>

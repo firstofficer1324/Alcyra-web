@@ -1,0 +1,6 @@
+customer_id_raw,customer_name_raw,email_raw,phone_raw,city_raw
+ C001 , Asha , ASHA@EXAMPLE.COM ,, Bengaluru 
+C002,KABIR,kabir@example.com,   ,Mumbai
+ C003 ,Mira,,9876543210, Delhi 
+C004,  Dev  ,   ,,Pune
+C005,LEELA,leela@example.com ,,Chennai

@@ -1,32 +1,44 @@
-STRATOCRUX DATA / SQL RELEASE PACKAGE
+STRATOCRUX DATA — SQL LESSONS 003–008
+====================================
 
-Contents to add or replace in your existing GitHub repository:
+WHAT'S INCLUDED
+- Updated data/sql/index.html with all eight lessons linked and active.
+- New lessons 003–008:
+  003 aggregate-functions.html
+  004 group-by-having.html
+  005 sql-joins.html
+  006 case-data-cleaning.html
+  007 subqueries-ctes.html
+  008 window-functions.html
+- Updated navigation in Lessons 001 and 002.
+- Expanded datasets for orders, customers, products, order_items and raw_customer_contacts.
+- setup-stratocrux.sql creates the full practice schema.
+- Existing orders.sql filename is retained as an alias to the full setup script.
+- Existing styles.css is retained and extended with small navigation helpers.
 
-- data/index.html                          (replace existing)
-- data/sql/index.html                      (replace existing)
-- data/sql/styles.css                      (replace existing)
-- data/sql/select-from-where.html          (replace existing)
-- data/sql/order-by-limit.html             (new)
-- data/sql/datasets/orders.csv             (new)
-- data/sql/datasets/orders.sql             (new)
+UPLOAD
+1. Extract this ZIP.
+2. Copy the included data/sql folder into the root of your stratocrux-web repository.
+3. Merge/replace the existing data/sql files when prompted.
+4. Do NOT remove data/assets/brand or other files outside data/sql.
+5. Commit and push to main. Cloudflare Pages should deploy the Data site automatically.
 
-IMPORTANT:
-- This package assumes the existing division brand assets remain at:
-  data/assets/brand/stratocrux-data.svg
-  data/assets/brand/favicon.svg
-- Do not replace or delete the existing brand asset folder.
-- The Data homepage now links only the SQL card to the SQL hub. Excel,
-  Power BI and Business Analytics are marked Coming Soon rather than sending
-  visitors to the SQL page by mistake.
-- Parent links use https://stratocrux.pages.dev/.
-- The SQL page uses relative paths for the Data logo and favicon.
+DATABASE SETUP
+Run datasets/setup-stratocrux.sql once in a new/empty practice database or schema.
+The script creates customers, products, orders, order_items and raw_customer_contacts.
+It targets SQLite and PostgreSQL syntax. If an older orders table already exists in your practice database, use a fresh database/schema or rename the older table before running the expanded setup.
 
-DEPLOYMENT:
-Commit the files to the main branch. The data/* Cloudflare Pages watch path
-should trigger the StratoCrux Data deployment only.
+LESSON URLS
+/sql/                         SQL hub
+/sql/select-from-where.html   Lesson 001
+/sql/order-by-limit.html      Lesson 002
+/sql/aggregate-functions.html Lesson 003
+/sql/group-by-having.html     Lesson 004
+/sql/sql-joins.html           Lesson 005
+/sql/case-data-cleaning.html  Lesson 006
+/sql/subqueries-ctes.html     Lesson 007
+/sql/window-functions.html   Lesson 008
 
-DATASET:
-orders.csv is a spreadsheet-friendly sample. orders.sql creates and populates
-an `orders` table for practicing Lesson 001 and Lesson 002. The examples use
-LIMIT syntax (PostgreSQL, MySQL and SQLite). SQL Server users should use the
-TOP variant shown in Lesson 002.
+The HTML lessons reference the shared data/sql/styles.css and the existing
+../assets/brand/stratocrux-data.svg and favicon. Those brand assets remain in
+data/assets/brand and are not duplicated in this package.

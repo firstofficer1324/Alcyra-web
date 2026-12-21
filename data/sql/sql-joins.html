@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SQL JOINs explained with clear SQL examples, result tables, business scenarios and practice exercises from StratoCrux Data.">
+<meta name="theme-color" content="#091516"><title>SQL JOINs | StratoCrux Data SQL</title>
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><nav aria-label="SQL navigation"><a href="index.html">SQL HUB</a><a href="../index.html">DATA HOME</a></nav></header>
+<main class="wrap">
+<div class="crumbs"><a href="../index.html">STRATOCRUX DATA</a> / <a href="index.html">SQL</a> / LESSON 005</div>
+<section class="lesson-hero"><p class="eyebrow">SQL / LESSON 005 · COMBINING TABLES</p><h1>SQL<br><em>JOINS.</em></h1><p class="intro">Connect related tables to build a richer view of customers, orders, products and operational activity.</p><div class="meta"><span>BEGINNER → INTERMEDIATE</span><span>10–12 MIN READ</span><span>SQL PRACTICE</span></div></section>
+<div class="lesson-layout"><article class="article">
+<p>Relational databases store information in multiple connected tables. A customer table stores customer details, an orders table stores transactions and a products table stores product information. <strong>JOIN</strong> brings related rows together when you need a combined view.</p>
+<div class="note"><b>Business question</b><br>Show each order with the customer's segment. Also identify customers who have never placed an order.</div>
+<h2>1. Why tables are connected</h2><p>Our practice database has customers, orders, products and order_items. The <strong>customer_id</strong> column connects customers to orders. The <strong>order_id</strong> and <strong>product_id</strong> columns connect order lines to orders and products.</p>
+<div class="table-wrap"><table><thead><tr><th>customers</th><th>orders</th></tr></thead><tbody><tr><td>customer_id (key)</td><td>customer_id (link)</td></tr><tr><td>customer_name</td><td>order_id</td></tr><tr><td>city</td><td>amount</td></tr><tr><td>segment</td><td>status</td></tr></tbody></table></div>
+<p>A key is a column (or group of columns) used to identify a record. In this dataset, customer_id uniquely identifies a customer. Use stable keys for joins in real projects; matching names can be unreliable because names can be duplicated or typed differently.</p>
+<h2>2. INNER JOIN keeps matching rows</h2><p>INNER JOIN returns rows where the join condition finds a match in both tables.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 01</span><span>ORDERS WITH CUSTOMER DETAILS</span></div><pre><span class="kw">SELECT</span>
+    o.order_id,
+    c.customer_name,
+    c.segment,
+    o.amount,
+    o.status
+<span class="kw">FROM</span> orders <span class="kw">AS</span> o
+<span class="kw">INNER JOIN</span> customers <span class="kw">AS</span> c
+    <span class="kw">ON</span> o.customer_id = c.customer_id
+<span class="kw">ORDER BY</span> o.order_id;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>order_id</th><th>customer_name</th><th>segment</th><th>amount</th><th>status</th></tr></thead><tbody><tr><td>1001</td><td>Asha</td><td>Consumer</td><td>1250.00</td><td>Shipped</td></tr><tr><td>1002</td><td>Kabir</td><td>Small Business</td><td>780.00</td><td>Pending</td></tr><tr><td>1003</td><td>Mira</td><td>Consumer</td><td>1490.00</td><td>Shipped</td></tr><tr><td>1004</td><td>Asha</td><td>Consumer</td><td>430.00</td><td>Cancelled</td></tr><tr><td>1005</td><td>Dev</td><td>Small Business</td><td>920.00</td><td>Shipped</td></tr><tr><td>1006</td><td>Leela</td><td>Corporate</td><td>1120.00</td><td>Pending</td></tr></tbody></table></div>
+<p>The aliases <strong>o</strong> and <strong>c</strong> make the query shorter. Prefix columns with their table alias when a column name exists in more than one table or when it improves clarity.</p>
+<h2>3. LEFT JOIN keeps every row from the left table</h2><p>LEFT JOIN returns all rows from the table on the left, plus matching values from the right table. If there is no match, the right-table columns are NULL.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 02</span><span>ALL CUSTOMERS, INCLUDING THOSE WITHOUT ORDERS</span></div><pre><span class="kw">SELECT</span>
+    c.customer_name,
+    o.order_id,
+    o.status
+<span class="kw">FROM</span> customers <span class="kw">AS</span> c
+<span class="kw">LEFT JOIN</span> orders <span class="kw">AS</span> o
+    <span class="kw">ON</span> c.customer_id = o.customer_id
+<span class="kw">ORDER BY</span> c.customer_name, o.order_id;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>customer_name</th><th>order_id</th><th>status</th></tr></thead><tbody><tr><td>Asha</td><td>1001</td><td>Shipped</td></tr><tr><td>Asha</td><td>1004</td><td>Cancelled</td></tr><tr><td>Dev</td><td>1005</td><td>Shipped</td></tr><tr><td>Kabir</td><td>1002</td><td>Pending</td></tr><tr><td>Leela</td><td>1006</td><td>Pending</td></tr><tr><td>Mira</td><td>1003</td><td>Shipped</td></tr><tr><td>Sana</td><td>NULL</td><td>NULL</td></tr></tbody></table></div>
+<p>Sana appears even though she has no order. This is the key reason to choose LEFT JOIN for questions such as “show all customers, including those with no activity”.</p>
+<h2>4. Connect three tables</h2><p>To see which products were included in each order, connect orders to order_items and then connect order_items to products.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 03</span><span>ORDER LINE DETAILS</span></div><pre><span class="kw">SELECT</span>
+    o.order_id,
+    p.product_name,
+    oi.quantity,
+    oi.unit_price,
+    oi.quantity * oi.unit_price <span class="kw">AS</span> line_value
+<span class="kw">FROM</span> orders <span class="kw">AS</span> o
+<span class="kw">INNER JOIN</span> order_items <span class="kw">AS</span> oi
+    <span class="kw">ON</span> o.order_id = oi.order_id
+<span class="kw">INNER JOIN</span> products <span class="kw">AS</span> p
+    <span class="kw">ON</span> oi.product_id = p.product_id
+<span class="kw">ORDER BY</span> o.order_id, oi.order_item_id;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>order_id</th><th>product_name</th><th>quantity</th><th>unit_price</th><th>line_value</th></tr></thead><tbody><tr><td>1001</td><td>Laptop stand</td><td>2</td><td>350.00</td><td>700.00</td></tr><tr><td>1001</td><td>Docking station</td><td>1</td><td>550.00</td><td>550.00</td></tr><tr><td>1002</td><td>Wireless headset</td><td>1</td><td>780.00</td><td>780.00</td></tr><tr><td>1003</td><td>Mechanical keyboard</td><td>1</td><td>1490.00</td><td>1490.00</td></tr><tr><td>1004</td><td>Desk mat</td><td>1</td><td>430.00</td><td>430.00</td></tr><tr><td>1005</td><td>Notebook set</td><td>2</td><td>460.00</td><td>920.00</td></tr><tr><td>1006</td><td>Webcam</td><td>1</td><td>1120.00</td><td>1120.00</td></tr></tbody></table></div>
+<h2>5. Join types at a glance</h2>
+<div class="table-wrap"><table><thead><tr><th>Join</th><th>What it keeps</th></tr></thead><tbody><tr><td>INNER JOIN</td><td>Only rows with a match on both sides.</td></tr><tr><td>LEFT JOIN</td><td>Every left-table row, plus matching right-table values.</td></tr><tr><td>RIGHT JOIN</td><td>Every right-table row, plus matching left-table values.</td></tr><tr><td>FULL OUTER JOIN</td><td>All rows from both sides; unmatched columns are NULL.</td></tr></tbody></table></div>
+<p>RIGHT JOIN and FULL OUTER JOIN support varies across database engines and versions. If RIGHT JOIN is unavailable, swap the table order and use LEFT JOIN. If FULL OUTER JOIN is unavailable, it can be emulated with a combination of LEFT JOIN and UNION, with care to avoid duplicate matches.</p>
+<h2>6. Watch out for one-to-many joins</h2><div class="note"><b>A common analytics trap</b><br>One order can have multiple order_items rows. If you join orders to order_items and then sum <code>orders.amount</code>, the order amount is repeated once per line item. That can inflate totals. For line-level revenue, sum <code>quantity * unit_price</code>; for order-level revenue, aggregate orders separately before joining or use the orders table alone.</div>
+<h2>7. Common mistakes</h2><ul><li>Joining on a name instead of a stable key when a reliable ID exists.</li><li>Forgetting the ON condition, which can create a Cartesian product.</li><li>Choosing INNER JOIN when unmatched left-side records must be kept.</li><li>Using unqualified column names when both tables contain the same name.</li><li>Summing a parent-table measure after a one-to-many join without checking duplication.</li></ul>
+<div class="challenge"><p class="eyebrow">YOUR TURN / QUICK PRACTICE</p><h3>Find customers who have no orders.</h3><p>Return customer_id and customer_name for customers with no matching order. Use a LEFT JOIN and test for a NULL order_id.</p><details><summary>REVEAL A POSSIBLE ANSWER</summary><div class="codebox"><div class="codehead"><span>ANSWER</span><span>CUSTOMERS WITHOUT ORDERS</span></div><pre><span class="kw">SELECT</span> c.customer_id, c.customer_name
+<span class="kw">FROM</span> customers <span class="kw">AS</span> c
+<span class="kw">LEFT JOIN</span> orders <span class="kw">AS</span> o
+    <span class="kw">ON</span> c.customer_id = o.customer_id
+<span class="kw">WHERE</span> o.order_id <span class="kw">IS NULL</span>;</pre></div><p>The result is Sana (C006).</p></details></div>
+<div class="note"><b>Lesson takeaway</b><br>SQL JOINs is most useful when you understand the question it answers, the shape of the result and the limitations of the query. Practise changing one part of the example at a time so you can predict what will happen.</div>
+<div class="lesson-pager"><a href="group-by-having.html">← PREVIOUS: LESSON 004 · GROUP BY & HAVING</a></div>
+<a class="next-card" href="case-data-cleaning.html"><small>NEXT / LESSON 006</small><b>CASE & DATA CLEANING</b><span>Continue building your SQL toolkit ↗</span></a>
+</article><aside class="sidebar"><h3>SQL LEARNING TRACK</h3><a href="index.html">SQL learning hub</a><a class="" href="select-from-where.html">001 · SELECT, FROM & WHERE</a><a class="" href="order-by-limit.html">002 · ORDER BY & LIMIT</a><a class="" href="aggregate-functions.html">003 · AGGREGATE FUNCTIONS</a><a class="" href="group-by-having.html">004 · GROUP BY & HAVING</a><a class="active" href="sql-joins.html">005 · SQL JOINS</a><a class="" href="case-data-cleaning.html">006 · CASE & DATA CLEANING</a><a class="" href="subqueries-ctes.html">007 · SUBQUERIES & CTEs</a><a class="" href="window-functions.html">008 · WINDOW FUNCTIONS</a><p>Work through the lessons in sequence, then revisit them as reference guides when solving a real data problem.</p><a href="datasets/setup-stratocrux.sql" download>↓ DOWNLOAD PRACTICE DATABASE</a></aside></div>
+</main><footer><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL / LESSON 005</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>
+</body></html>

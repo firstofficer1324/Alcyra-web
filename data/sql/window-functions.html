@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Window Functions explained with clear SQL examples, result tables, business scenarios and practice exercises from StratoCrux Data.">
+<meta name="theme-color" content="#091516"><title>Window Functions | StratoCrux Data SQL</title>
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><nav aria-label="SQL navigation"><a href="index.html">SQL HUB</a><a href="../index.html">DATA HOME</a></nav></header>
+<main class="wrap">
+<div class="crumbs"><a href="../index.html">STRATOCRUX DATA</a> / <a href="index.html">SQL</a> / LESSON 008</div>
+<section class="lesson-hero"><p class="eyebrow">SQL / LESSON 008 · RANKING AND ANALYTICS</p><h1>WINDOW<br><em>FUNCTIONS.</em></h1><p class="intro">Rank records, calculate running totals and compare rows while preserving the detail in your query result.</p><div class="meta"><span>BEGINNER → INTERMEDIATE</span><span>10–12 MIN READ</span><span>SQL PRACTICE</span></div></section>
+<div class="lesson-layout"><article class="article">
+<p>GROUP BY reduces multiple rows into one row per group. Window functions work differently: they calculate across a related set of rows while keeping each original row in the result. That makes them useful for ranking, comparisons, running totals and latest-record analysis.</p>
+<div class="note"><b>Business question</b><br>What is each customer’s latest order? How does each order rank by value? What is the running order value over time?</div>
+<h2>1. The OVER clause defines the window</h2><p>A window function is written with an OVER clause. You can use PARTITION BY to define groups and ORDER BY to define the sequence within each group.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 01</span><span>NUMBER ORDERS WITHIN EACH CUSTOMER</span></div><pre><span class="kw">SELECT</span>
+    customer,
+    order_id,
+    order_date,
+    <span class="kw">ROW_NUMBER</span>() <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> customer_id
+        <span class="kw">ORDER BY</span> order_date <span class="kw">DESC</span>, order_id <span class="kw">DESC</span>
+    ) <span class="kw">AS</span> order_sequence
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> customer, order_sequence;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>customer</th><th>order_id</th><th>order_date</th><th>order_sequence</th></tr></thead><tbody><tr><td>Asha</td><td>1004</td><td>2026-01-18</td><td>1</td></tr><tr><td>Asha</td><td>1001</td><td>2026-01-12</td><td>2</td></tr><tr><td>Dev</td><td>1005</td><td>2026-01-20</td><td>1</td></tr><tr><td>Kabir</td><td>1002</td><td>2026-01-15</td><td>1</td></tr><tr><td>Leela</td><td>1006</td><td>2026-01-21</td><td>1</td></tr><tr><td>Mira</td><td>1003</td><td>2026-01-17</td><td>1</td></tr></tbody></table></div>
+<p>PARTITION BY starts a separate sequence for each customer. Because the dates are descending, row number 1 is that customer’s latest order. The order_id is a tie-breaker so the sequence is deterministic when dates match.</p>
+<h2>2. RANK and DENSE_RANK handle ties</h2><p>ROW_NUMBER gives every row a unique sequence. RANK assigns the same rank to tied values and leaves a gap after the tie. DENSE_RANK also assigns the same rank to ties but does not leave a gap. This small example makes the difference clear.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 02</span><span>COMPARE THREE RANKING FUNCTIONS</span></div><pre><span class="kw">WITH</span> sample_scores <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="str">'North'</span> <span class="kw">AS</span> region, 200 <span class="kw">AS</span> revenue
+    <span class="kw">UNION ALL SELECT</span> <span class="str">'South'</span>, 150
+    <span class="kw">UNION ALL SELECT</span> <span class="str">'East'</span>, 150
+    <span class="kw">UNION ALL SELECT</span> <span class="str">'West'</span>, 100
+)
+<span class="kw">SELECT</span>
+    region,
+    revenue,
+    <span class="kw">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> revenue <span class="kw">DESC</span>, region) <span class="kw">AS</span> row_num,
+    <span class="kw">RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> revenue <span class="kw">DESC</span>) <span class="kw">AS</span> rank_num,
+    <span class="kw">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> revenue <span class="kw">DESC</span>) <span class="kw">AS</span> dense_rank_num
+<span class="kw">FROM</span> sample_scores;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>region</th><th>revenue</th><th>row_num</th><th>rank_num</th><th>dense_rank_num</th></tr></thead><tbody><tr><td>North</td><td>200</td><td>1</td><td>1</td><td>1</td></tr><tr><td>East</td><td>150</td><td>2</td><td>2</td><td>2</td></tr><tr><td>South</td><td>150</td><td>3</td><td>2</td><td>2</td></tr><tr><td>West</td><td>100</td><td>4</td><td>4</td><td>3</td></tr></tbody></table></div>
+<p>The two 150 values share rank 2. RANK skips rank 3 for the next value; DENSE_RANK does not. ROW_NUMBER stays unique, with region used as a stable tie-breaker.</p>
+<h2>3. Calculate a running total</h2><p>Use an ordered window and a frame to calculate a cumulative value while retaining one row per order.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 03</span><span>RUNNING ORDER VALUE</span></div><pre><span class="kw">SELECT</span>
+    order_id,
+    order_date,
+    amount,
+    <span class="kw">SUM</span>(amount) <span class="kw">OVER</span> (
+        <span class="kw">ORDER BY</span> order_date, order_id
+        <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>
+    ) <span class="kw">AS</span> running_order_value
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> order_date, order_id;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>order_id</th><th>order_date</th><th>amount</th><th>running_order_value</th></tr></thead><tbody><tr><td>1001</td><td>2026-01-12</td><td>1250.00</td><td>1250.00</td></tr><tr><td>1002</td><td>2026-01-15</td><td>780.00</td><td>2030.00</td></tr><tr><td>1003</td><td>2026-01-17</td><td>1490.00</td><td>3520.00</td></tr><tr><td>1004</td><td>2026-01-18</td><td>430.00</td><td>3950.00</td></tr><tr><td>1005</td><td>2026-01-20</td><td>920.00</td><td>4870.00</td></tr><tr><td>1006</td><td>2026-01-21</td><td>1120.00</td><td>5990.00</td></tr></tbody></table></div>
+<p>The frame means: start at the first row in the ordered window and keep adding through the current row. The result is cumulative, but the original six order rows remain visible.</p>
+<h2>4. Compare each order with its customer average</h2><p>You can use AVG as a window function to add a customer-level average beside each individual order.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 04</span><span>ORDER VALUE VERSUS CUSTOMER AVERAGE</span></div><pre><span class="kw">SELECT</span>
+    customer,
+    order_id,
+    amount,
+    <span class="kw">AVG</span>(amount) <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> customer_id
+    ) <span class="kw">AS</span> customer_average_order
+<span class="kw">FROM</span> orders
+<span class="kw">ORDER BY</span> customer, order_id;</pre></div>
+<p>Asha has two orders, so each of her rows displays the same customer average: 840.00. Customers with one order have an average equal to that order amount.</p>
+<h2>5. Filter a window result with a CTE</h2><p>In many SQL systems, you cannot use a window-function alias directly in WHERE at the same query level because WHERE is logically evaluated earlier. Put the calculation in a CTE, then filter its result.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 05</span><span>LATEST ORDER FOR EACH CUSTOMER</span></div><pre><span class="kw">WITH</span> numbered_orders <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        customer_id,
+        customer,
+        order_id,
+        order_date,
+        amount,
+        <span class="kw">ROW_NUMBER</span>() <span class="kw">OVER</span> (
+            <span class="kw">PARTITION BY</span> customer_id
+            <span class="kw">ORDER BY</span> order_date <span class="kw">DESC</span>, order_id <span class="kw">DESC</span>
+        ) <span class="kw">AS</span> row_num
+    <span class="kw">FROM</span> orders
+)
+<span class="kw">SELECT</span> customer, order_id, order_date, amount
+<span class="kw">FROM</span> numbered_orders
+<span class="kw">WHERE</span> row_num = 1
+<span class="kw">ORDER BY</span> customer;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>customer</th><th>order_id</th><th>order_date</th><th>amount</th></tr></thead><tbody><tr><td>Asha</td><td>1004</td><td>2026-01-18</td><td>430.00</td></tr><tr><td>Dev</td><td>1005</td><td>2026-01-20</td><td>920.00</td></tr><tr><td>Kabir</td><td>1002</td><td>2026-01-15</td><td>780.00</td></tr><tr><td>Leela</td><td>1006</td><td>2026-01-21</td><td>1120.00</td></tr><tr><td>Mira</td><td>1003</td><td>2026-01-17</td><td>1490.00</td></tr></tbody></table></div>
+<h2>6. GROUP BY versus window functions</h2>
+<div class="table-wrap"><table><thead><tr><th>GROUP BY</th><th>Window function</th></tr></thead><tbody><tr><td>Collapses each group into a summary row.</td><td>Keeps the detail rows and adds a calculation.</td></tr><tr><td>Useful for one total per city or status.</td><td>Useful for ranking orders within a customer.</td></tr><tr><td>The result has fewer rows than the source in many cases.</td><td>The result usually retains the source row count.</td></tr></tbody></table></div>
+<h2>7. Database compatibility</h2><p>Window functions are supported by modern versions of major relational databases, but exact syntax and feature availability can vary by product and version. The examples in this track target current SQLite and PostgreSQL syntax. Check your engine’s documentation when using an older database version.</p>
+<div class="challenge"><p class="eyebrow">YOUR TURN / QUICK PRACTICE</p><h3>Return the most recent order for each customer.</h3><p>Use ROW_NUMBER partitioned by customer_id, sort by order_date descending and return only row_num = 1. Add order_id as a tie-breaker.</p><details><summary>REVEAL A POSSIBLE ANSWER</summary><div class="codebox"><div class="codehead"><span>ANSWER</span><span>LATEST ORDER PER CUSTOMER</span></div><pre><span class="kw">WITH</span> ranked_orders <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> *,
+        <span class="kw">ROW_NUMBER</span>() <span class="kw">OVER</span> (
+            <span class="kw">PARTITION BY</span> customer_id
+            <span class="kw">ORDER BY</span> order_date <span class="kw">DESC</span>, order_id <span class="kw">DESC</span>
+        ) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span> orders
+)
+<span class="kw">SELECT</span> customer, order_id, order_date
+<span class="kw">FROM</span> ranked_orders
+<span class="kw">WHERE</span> rn = 1;</pre></div><p>The result contains five customers with orders. Asha’s latest order is 1004; the other four customers each have one order.</p></details></div>
+<div class="note"><b>Lesson takeaway</b><br>Window Functions is most useful when you understand the question it answers, the shape of the result and the limitations of the query. Practise changing one part of the example at a time so you can predict what will happen.</div>
+<div class="lesson-pager"><a href="subqueries-ctes.html">← PREVIOUS: LESSON 007 · SUBQUERIES & CTEs</a></div>
+<a class="next-card" href="index.html"><small>YOU COMPLETED THE FOUNDATIONS TRACK</small><b>Return to the SQL learning hub</b><span>Review the curriculum and practise the concepts ↗</span></a>
+</article><aside class="sidebar"><h3>SQL LEARNING TRACK</h3><a href="index.html">SQL learning hub</a><a class="" href="select-from-where.html">001 · SELECT, FROM & WHERE</a><a class="" href="order-by-limit.html">002 · ORDER BY & LIMIT</a><a class="" href="aggregate-functions.html">003 · AGGREGATE FUNCTIONS</a><a class="" href="group-by-having.html">004 · GROUP BY & HAVING</a><a class="" href="sql-joins.html">005 · SQL JOINS</a><a class="" href="case-data-cleaning.html">006 · CASE & DATA CLEANING</a><a class="" href="subqueries-ctes.html">007 · SUBQUERIES & CTEs</a><a class="active" href="window-functions.html">008 · WINDOW FUNCTIONS</a><p>Work through the lessons in sequence, then revisit them as reference guides when solving a real data problem.</p><a href="datasets/setup-stratocrux.sql" download>↓ DOWNLOAD PRACTICE DATABASE</a></aside></div>
+</main><footer><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL / LESSON 008</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>
+</body></html>

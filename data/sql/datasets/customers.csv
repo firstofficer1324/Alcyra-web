@@ -1,0 +1,7 @@
+customer_id,customer_name,city,segment
+C001,Asha,Bengaluru,Consumer
+C002,Kabir,Mumbai,Small Business
+C003,Mira,Delhi,Consumer
+C004,Dev,Pune,Small Business
+C005,Leela,Chennai,Corporate
+C006,Sana,Hyderabad,Consumer

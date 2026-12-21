@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Subqueries and CTEs explained with clear SQL examples, result tables, business scenarios and practice exercises from StratoCrux Data.">
+<meta name="theme-color" content="#091516"><title>Subqueries and CTEs | StratoCrux Data SQL</title>
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><nav aria-label="SQL navigation"><a href="index.html">SQL HUB</a><a href="../index.html">DATA HOME</a></nav></header>
+<main class="wrap">
+<div class="crumbs"><a href="../index.html">STRATOCRUX DATA</a> / <a href="index.html">SQL</a> / LESSON 007</div>
+<section class="lesson-hero"><p class="eyebrow">SQL / LESSON 007 · NESTED QUERIES AND REUSABLE STEPS</p><h1>SUBQUERIES<br><em>& CTEs.</em></h1><p class="intro">Break a larger analytical question into smaller query steps using nested SELECT statements and named common table expressions.</p><div class="meta"><span>BEGINNER → INTERMEDIATE</span><span>10–12 MIN READ</span><span>SQL PRACTICE</span></div></section>
+<div class="lesson-layout"><article class="article">
+<p>As questions become more involved, a single SELECT statement can become difficult to read. A <strong>subquery</strong> is a query nested inside another query. A <strong>common table expression (CTE)</strong> gives a named result to a query step so the overall logic is easier to follow.</p>
+<div class="note"><b>Business question</b><br>Which orders are above the average order value? Which customers have shipped orders, and what is each customer’s shipped-order value?</div>
+<h2>1. A scalar subquery returns one value</h2><p>First calculate the average order amount. Then use that result as the threshold in an outer query.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 01</span><span>ORDERS ABOVE THE TABLE AVERAGE</span></div><pre><span class="kw">SELECT</span> order_id, customer, amount
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> amount &gt; (
+    <span class="kw">SELECT</span> <span class="kw">AVG</span>(amount)
+    <span class="kw">FROM</span> orders
+)
+<span class="kw">ORDER BY</span> amount <span class="kw">DESC</span>;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>order_id</th><th>customer</th><th>amount</th></tr></thead><tbody><tr><td>1003</td><td>Mira</td><td>1490.00</td></tr><tr><td>1001</td><td>Asha</td><td>1250.00</td></tr><tr><td>1006</td><td>Leela</td><td>1120.00</td></tr></tbody></table></div>
+<p>The subquery returns one value: approximately 998.33. The outer query returns rows whose amount is greater than that average.</p>
+<h2>2. A subquery can return a list</h2><p>Use IN when the inner query returns multiple values. Here we find customers who have at least one shipped order.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 02</span><span>CUSTOMERS WITH SHIPPED ORDERS</span></div><pre><span class="kw">SELECT</span> customer_id, customer_name
+<span class="kw">FROM</span> customers
+<span class="kw">WHERE</span> customer_id <span class="kw">IN</span> (
+    <span class="kw">SELECT DISTINCT</span> customer_id
+    <span class="kw">FROM</span> orders
+    <span class="kw">WHERE</span> status = <span class="str">'Shipped'</span>
+)
+<span class="kw">ORDER BY</span> customer_name;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>customer_id</th><th>customer_name</th></tr></thead><tbody><tr><td>C001</td><td>Asha</td></tr><tr><td>C004</td><td>Dev</td></tr><tr><td>C003</td><td>Mira</td></tr></tbody></table></div>
+<p>The inner query identifies customer IDs with shipped orders. The outer query retrieves their readable names from the customers table.</p>
+<h2>3. Use a CTE to name a query step</h2><p>A CTE begins with WITH. You give a temporary result a name, then reference it in the main query. A CTE exists only for the statement that follows it.</p>
+<div class="codebox"><div class="codehead"><span>SQL / 03</span><span>SHIPPED VALUE BY CUSTOMER</span></div><pre><span class="kw">WITH</span> shipped_totals <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        customer_id,
+        <span class="kw">SUM</span>(amount) <span class="kw">AS</span> shipped_value
+    <span class="kw">FROM</span> orders
+    <span class="kw">WHERE</span> status = <span class="str">'Shipped'</span>
+    <span class="kw">GROUP BY</span> customer_id
+)
+<span class="kw">SELECT</span>
+    c.customer_name,
+    s.shipped_value
+<span class="kw">FROM</span> shipped_totals <span class="kw">AS</span> s
+<span class="kw">INNER JOIN</span> customers <span class="kw">AS</span> c
+    <span class="kw">ON</span> s.customer_id = c.customer_id
+<span class="kw">ORDER BY</span> s.shipped_value <span class="kw">DESC</span>;</pre></div>
+<div class="table-wrap"><table class="result"><thead><tr><th>customer_name</th><th>shipped_value</th></tr></thead><tbody><tr><td>Mira</td><td>1490.00</td></tr><tr><td>Asha</td><td>1250.00</td></tr><tr><td>Dev</td><td>920.00</td></tr></tbody></table></div>
+<p>The CTE calculates the shipped value by customer. The main query joins that compact result to customers to display names. This separates the calculation from the presentation step.</p>
+<h2>4. Subquery or CTE?</h2>
+<div class="table-wrap"><table><thead><tr><th>Use a subquery when…</th><th>Use a CTE when…</th></tr></thead><tbody><tr><td>The nested logic is short and used once.</td><td>The query has several logical stages.</td></tr><tr><td>You need a single value or a list for a filter.</td><td>You want to name an intermediate result.</td></tr><tr><td>The nesting remains easy to read.</td><td>The same named step is referenced more than once in a statement.</td></tr></tbody></table></div>
+<p>Neither form is automatically faster in every database. The optimiser, database engine and query shape determine performance. Choose the structure that makes the logic clear, then inspect the execution plan when performance matters.</p>
+<h2>5. Common mistakes</h2><ul><li>Using a single-value comparison such as <code>=</code> when the subquery may return multiple rows. IN may be more appropriate.</li><li>Returning multiple columns from a subquery used where one value is expected.</li><li>Forgetting to give the CTE a name or define the columns needed by the outer query.</li><li>Assuming a CTE is a permanent table. It is scoped to one statement.</li><li>Using NOT IN without thinking about NULLs in the subquery result. NULL can make the comparison behave unexpectedly; NOT EXISTS is often safer for anti-join logic.</li></ul>
+<div class="challenge"><p class="eyebrow">YOUR TURN / QUICK PRACTICE</p><h3>Find orders above the average order amount.</h3><p>Write the query using a CTE named <strong>average_order</strong>, then return orders whose amount exceeds that value.</p><details><summary>REVEAL A POSSIBLE ANSWER</summary><div class="codebox"><div class="codehead"><span>ANSWER</span><span>AVERAGE AS A CTE</span></div><pre><span class="kw">WITH</span> average_order <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="kw">AVG</span>(amount) <span class="kw">AS</span> avg_amount
+    <span class="kw">FROM</span> orders
+)
+<span class="kw">SELECT</span> o.order_id, o.customer, o.amount
+<span class="kw">FROM</span> orders <span class="kw">AS</span> o
+<span class="kw">CROSS JOIN</span> average_order <span class="kw">AS</span> a
+<span class="kw">WHERE</span> o.amount &gt; a.avg_amount
+<span class="kw">ORDER BY</span> o.amount <span class="kw">DESC</span>;</pre></div><p>The result contains orders 1003, 1001 and 1006.</p></details></div>
+<div class="note"><b>Lesson takeaway</b><br>Subqueries and CTEs is most useful when you understand the question it answers, the shape of the result and the limitations of the query. Practise changing one part of the example at a time so you can predict what will happen.</div>
+<div class="lesson-pager"><a href="case-data-cleaning.html">← PREVIOUS: LESSON 006 · CASE & DATA CLEANING</a></div>
+<a class="next-card" href="window-functions.html"><small>NEXT / LESSON 008</small><b>WINDOW FUNCTIONS</b><span>Continue building your SQL toolkit ↗</span></a>
+</article><aside class="sidebar"><h3>SQL LEARNING TRACK</h3><a href="index.html">SQL learning hub</a><a class="" href="select-from-where.html">001 · SELECT, FROM & WHERE</a><a class="" href="order-by-limit.html">002 · ORDER BY & LIMIT</a><a class="" href="aggregate-functions.html">003 · AGGREGATE FUNCTIONS</a><a class="" href="group-by-having.html">004 · GROUP BY & HAVING</a><a class="" href="sql-joins.html">005 · SQL JOINS</a><a class="" href="case-data-cleaning.html">006 · CASE & DATA CLEANING</a><a class="active" href="subqueries-ctes.html">007 · SUBQUERIES & CTEs</a><a class="" href="window-functions.html">008 · WINDOW FUNCTIONS</a><p>Work through the lessons in sequence, then revisit them as reference guides when solving a real data problem.</p><a href="datasets/setup-stratocrux.sql" download>↓ DOWNLOAD PRACTICE DATABASE</a></aside></div>
+</main><footer><a class="brand" href="../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL / LESSON 007</span><span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></span></footer>
+</body></html>
