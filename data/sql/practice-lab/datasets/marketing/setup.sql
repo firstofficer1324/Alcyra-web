@@ -1,0 +1,71 @@
+-- STRATOCRUX DATA / ORIGINAL SYNTHETIC DATASET: MARKETING
+-- All people, campaigns and engagement metrics are fictional.
+PRAGMA foreign_keys = ON;
+DROP TABLE IF EXISTS campaign_touches; DROP TABLE IF EXISTS contacts; DROP TABLE IF EXISTS campaigns;
+CREATE TABLE campaigns (campaign_id TEXT PRIMARY KEY, campaign_name TEXT NOT NULL, channel TEXT NOT NULL, start_date TEXT NOT NULL, budget REAL NOT NULL CHECK(budget >= 0));
+CREATE TABLE contacts (contact_id TEXT PRIMARY KEY, contact_name TEXT NOT NULL, city TEXT NOT NULL, customer_stage TEXT NOT NULL);
+CREATE TABLE campaign_touches (touch_id TEXT PRIMARY KEY, campaign_id TEXT NOT NULL, contact_id TEXT NOT NULL, event_date TEXT NOT NULL, delivered INTEGER NOT NULL CHECK(delivered IN (0,1)), opened INTEGER NOT NULL CHECK(opened IN (0,1)), clicked INTEGER NOT NULL CHECK(clicked IN (0,1)), converted INTEGER NOT NULL CHECK(converted IN (0,1)), FOREIGN KEY(campaign_id) REFERENCES campaigns(campaign_id), FOREIGN KEY(contact_id) REFERENCES contacts(contact_id));
+
+INSERT INTO campaigns VALUES ('M001', 'Welcome Series', 'Email', '2025-01-05', 18000);
+INSERT INTO campaigns VALUES ('M002', 'Spring Refresh', 'Social', '2025-02-01', 42000);
+INSERT INTO campaigns VALUES ('M003', 'Member Weekend', 'Email', '2025-03-08', 24000);
+INSERT INTO campaigns VALUES ('M004', 'Everyday Essentials', 'Search', '2025-04-12', 55000);
+
+INSERT INTO contacts VALUES ('U001', 'Aarohi', 'Bengaluru', 'New');
+INSERT INTO contacts VALUES ('U002', 'Manav', 'Mumbai', 'Returning');
+INSERT INTO contacts VALUES ('U003', 'Zoya', 'Delhi', 'New');
+INSERT INTO contacts VALUES ('U004', 'Rishi', 'Pune', 'Returning');
+INSERT INTO contacts VALUES ('U005', 'Samar', 'Chennai', 'Loyal');
+INSERT INTO contacts VALUES ('U006', 'Avni', 'Hyderabad', 'New');
+INSERT INTO contacts VALUES ('U007', 'Kian', 'Kolkata', 'Returning');
+INSERT INTO contacts VALUES ('U008', 'Ishita', 'Jaipur', 'Loyal');
+INSERT INTO contacts VALUES ('U009', 'Neil', 'Kochi', 'New');
+INSERT INTO contacts VALUES ('U010', 'Mira', 'Ahmedabad', 'Returning');
+INSERT INTO contacts VALUES ('U011', 'Aman', 'Bengaluru', 'Loyal');
+INSERT INTO contacts VALUES ('U012', 'Kiara', 'Mumbai', 'New');
+INSERT INTO contacts VALUES ('U013', 'Kabir', 'Pune', 'Returning');
+INSERT INTO contacts VALUES ('U014', 'Tara', 'Delhi', 'Loyal');
+INSERT INTO contacts VALUES ('U015', 'Dev', 'Chennai', 'New');
+INSERT INTO contacts VALUES ('U016', 'Sana', 'Hyderabad', 'Returning');
+
+INSERT INTO campaign_touches VALUES ('E0001', 'M001', 'U001', '2025-01-05', 0, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0002', 'M001', 'U002', '2025-01-07', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0003', 'M001', 'U003', '2025-01-09', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0004', 'M001', 'U004', '2025-01-11', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0005', 'M001', 'U005', '2025-01-13', 1, 1, 1, 1);
+INSERT INTO campaign_touches VALUES ('E0006', 'M001', 'U006', '2025-01-15', 1, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0007', 'M001', 'U007', '2025-01-17', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0008', 'M001', 'U008', '2025-01-19', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0009', 'M001', 'U009', '2025-01-21', 1, 1, 1, 1);
+INSERT INTO campaign_touches VALUES ('E0010', 'M001', 'U010', '2025-01-23', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0011', 'M002', 'U004', '2025-02-05', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0012', 'M002', 'U005', '2025-02-07', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0013', 'M002', 'U006', '2025-02-09', 1, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0014', 'M002', 'U007', '2025-02-11', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0015', 'M002', 'U008', '2025-02-13', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0016', 'M002', 'U009', '2025-02-15', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0017', 'M002', 'U010', '2025-02-17', 1, 1, 1, 1);
+INSERT INTO campaign_touches VALUES ('E0018', 'M002', 'U011', '2025-02-19', 1, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0019', 'M002', 'U012', '2025-02-21', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0020', 'M002', 'U013', '2025-02-23', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0021', 'M003', 'U007', '2025-03-05', 1, 1, 1, 1);
+INSERT INTO campaign_touches VALUES ('E0022', 'M003', 'U008', '2025-03-07', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0023', 'M003', 'U009', '2025-03-09', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0024', 'M003', 'U010', '2025-03-11', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0025', 'M003', 'U011', '2025-03-13', 1, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0026', 'M003', 'U012', '2025-03-15', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0027', 'M003', 'U013', '2025-03-17', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0028', 'M003', 'U014', '2025-03-19', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0029', 'M003', 'U015', '2025-03-21', 1, 1, 1, 1);
+INSERT INTO campaign_touches VALUES ('E0030', 'M003', 'U016', '2025-03-23', 0, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0031', 'M004', 'U010', '2025-04-05', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0032', 'M004', 'U011', '2025-04-07', 1, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0033', 'M004', 'U012', '2025-04-09', 1, 1, 1, 1);
+INSERT INTO campaign_touches VALUES ('E0034', 'M004', 'U013', '2025-04-11', 1, 1, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0035', 'M004', 'U014', '2025-04-13', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0036', 'M004', 'U015', '2025-04-15', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0037', 'M004', 'U016', '2025-04-17', 1, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0038', 'M004', 'U001', '2025-04-19', 1, 1, 1, 0);
+INSERT INTO campaign_touches VALUES ('E0039', 'M004', 'U002', '2025-04-21', 0, 0, 0, 0);
+INSERT INTO campaign_touches VALUES ('E0040', 'M004', 'U003', '2025-04-23', 1, 1, 0, 0);
+

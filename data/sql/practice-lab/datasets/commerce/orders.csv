@@ -1,0 +1,25 @@
+order_id,customer_id,order_date,order_status,sales_channel,order_total
+O1001,C001,2025-01-08,Delivered,Website,4967.1
+O1002,C003,2025-01-11,Delivered,Marketplace,5122.05
+O1003,C002,2025-01-15,Processing,Website,3206.05
+O1004,C004,2025-01-19,Cancelled,Website,1599.0
+O1005,C005,2025-01-25,Delivered,Sales Team,4953.08
+O1006,C001,2025-02-02,Delivered,Mobile App,3297.0
+O1007,C006,2025-02-06,Returned,Marketplace,5798.0
+O1008,C007,2025-02-12,Delivered,Sales Team,10207.25
+O1009,C008,2025-02-17,Processing,Mobile App,3497.0
+O1010,C009,2025-02-21,Delivered,Website,4406.05
+O1011,C010,2025-02-26,Delivered,Website,3595.0
+O1012,C003,2025-03-03,Cancelled,Marketplace,2299.0
+O1013,C011,2025-03-08,Delivered,Sales Team,7537.2
+O1014,C012,2025-03-12,Delivered,Mobile App,2597.0
+O1015,C013,2025-03-18,Processing,Website,2469.05
+O1016,C014,2025-03-22,Delivered,Marketplace,4448.1
+O1017,C002,2025-03-27,Delivered,Website,1897.0
+O1018,C015,2025-04-04,Delivered,Mobile App,3418.05
+O1019,C005,2025-04-10,Returned,Sales Team,6898.0
+O1020,C010,2025-04-17,Delivered,Website,3098.0
+O1021,C006,2025-04-22,Processing,Mobile App,4598.0
+O1022,C008,2025-05-01,Delivered,Marketplace,4223.05
+O1023,C011,2025-05-06,Delivered,Sales Team,4867.1
+O1024,C004,2025-05-13,Cancelled,Website,1598.0

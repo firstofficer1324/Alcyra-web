@@ -1,0 +1,16 @@
+customer_id,customer_name,city,signup_date,customer_segment
+C001,Aarav Shah,Bengaluru,2024-11-05,Consumer
+C002,Diya Menon,Kochi,2024-11-18,Consumer
+C003,Kabir Rao,Mumbai,2024-12-02,Small Business
+C004,Meera Iyer,Chennai,2024-12-19,Consumer
+C005,Ishaan Das,Kolkata,2025-01-03,Small Business
+C006,Tara Kapoor,Delhi,2025-01-12,Consumer
+C007,Reyansh Patel,Ahmedabad,2025-01-22,Corporate
+C008,Anaya Reddy,Hyderabad,2025-02-01,Consumer
+C009,Vivaan Joshi,Pune,2025-02-14,Small Business
+C010,Myra Nair,Bengaluru,2025-02-20,Consumer
+C011,Arjun Sethi,Jaipur,2025-03-04,Corporate
+C012,Sara Fernandes,Goa,2025-03-11,Consumer
+C013,Neil Thomas,Kochi,2025-03-19,Small Business
+C014,Kiara Bose,Delhi,2025-04-02,Consumer
+C015,Ayaan Kulkarni,Pune,2025-04-15,Consumer

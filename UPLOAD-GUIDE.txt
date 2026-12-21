@@ -1,44 +1,34 @@
-STRATOCRUX DATA — SQL LESSONS 003–008
-====================================
+STRATOCRUX DATA — DATABASE FUNDAMENTALS + SQL PRACTICE LAB
+==========================================================
 
-WHAT'S INCLUDED
-- Updated data/sql/index.html with all eight lessons linked and active.
-- New lessons 003–008:
-  003 aggregate-functions.html
-  004 group-by-having.html
-  005 sql-joins.html
-  006 case-data-cleaning.html
-  007 subqueries-ctes.html
-  008 window-functions.html
-- Updated navigation in Lessons 001 and 002.
-- Expanded datasets for orders, customers, products, order_items and raw_customer_contacts.
-- setup-stratocrux.sql creates the full practice schema.
-- Existing orders.sql filename is retained as an alias to the full setup script.
-- Existing styles.css is retained and extended with small navigation helpers.
+WHAT THIS RELEASE ADDS
+- data/sql/database-fundamentals.html: zero-prerequisite introduction to databases, DBMS, tables, rows, columns, data types, keys and relationships.
+- data/sql/practice-lab/index.html: guided SQL practice area with downloadable datasets, setup instructions and eight worked challenges.
+- data/sql/practice-lab/styles.css: responsive Practice Lab styling.
+- data/sql/practice-lab/datasets/: original synthetic datasets in three domains, each with CSVs, SQLite setup.sql and a data dictionary.
+- data/sql/practice-lab/datasets/practice-lab-solutions.sql: suggested solutions for the eight displayed challenges.
+- Updated data/sql/index.html: links to Database Fundamentals and Practice Lab.
+- Updated data/sql/styles.css: styling for the new learning-path entry card.
 
-UPLOAD
+ORIGINAL DATA POLICY
+All records in the Commerce, Media and Marketing practice packs were generated specifically for StratoCrux. No external/public dataset or third-party data source was used. Names, titles, campaign names, customers, dates, metrics and activities are fictional. Email addresses and personal contact details are not included. The datasets are designed to be plausible for learning, not to represent actual business performance.
+
+UPLOAD STEPS
 1. Extract this ZIP.
-2. Copy the included data/sql folder into the root of your stratocrux-web repository.
-3. Merge/replace the existing data/sql files when prompted.
-4. Do NOT remove data/assets/brand or other files outside data/sql.
-5. Commit and push to main. Cloudflare Pages should deploy the Data site automatically.
+2. Copy the included data/sql/ folder into the root of your stratocrux-web repository.
+3. Merge/replace the included files when prompted.
+4. Keep data/assets/brand/ and all other files outside data/sql unchanged.
+5. Commit and push to main. Cloudflare Pages should deploy the Data project automatically.
 
 DATABASE SETUP
-Run datasets/setup-stratocrux.sql once in a new/empty practice database or schema.
-The script creates customers, products, orders, order_items and raw_customer_contacts.
-It targets SQLite and PostgreSQL syntax. If an older orders table already exists in your practice database, use a fresh database/schema or rename the older table before running the expanded setup.
+- Each pack has its own setup.sql.
+- Run each setup script in a separate, new SQLite database.
+- The scripts recreate their own tables, so rerunning resets those tables in the selected database. Do not run them in a database that contains data you need to retain.
+- CSV files mirror the rows inserted by the setup scripts.
+- The existing eight SQL lessons and their existing learning dataset are not removed by this release.
 
-LESSON URLS
-/sql/                         SQL hub
-/sql/select-from-where.html   Lesson 001
-/sql/order-by-limit.html      Lesson 002
-/sql/aggregate-functions.html Lesson 003
-/sql/group-by-having.html     Lesson 004
-/sql/sql-joins.html           Lesson 005
-/sql/case-data-cleaning.html  Lesson 006
-/sql/subqueries-ctes.html     Lesson 007
-/sql/window-functions.html   Lesson 008
+NEW PAGE URLS
+/sql/database-fundamentals.html
+/sql/practice-lab/
 
-The HTML lessons reference the shared data/sql/styles.css and the existing
-../assets/brand/stratocrux-data.svg and favicon. Those brand assets remain in
-data/assets/brand and are not duplicated in this package.
+Existing lesson URLs remain unchanged.

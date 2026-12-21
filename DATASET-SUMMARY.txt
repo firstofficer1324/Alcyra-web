@@ -1,0 +1,4 @@
+ORIGINAL SYNTHETIC DATASET ROW COUNTS
+commerce: customers=15 rows, categories=5 rows, products=12 rows, orders=24 rows, order_items=43 rows, payments=24 rows
+media: viewers=12 rows, titles=16 rows, watch_history=37 rows
+marketing: campaigns=4 rows, contacts=16 rows, campaign_touches=40 rows

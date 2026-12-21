@@ -1,0 +1,17 @@
+contact_id,contact_name,city,customer_stage
+U001,Aarohi,Bengaluru,New
+U002,Manav,Mumbai,Returning
+U003,Zoya,Delhi,New
+U004,Rishi,Pune,Returning
+U005,Samar,Chennai,Loyal
+U006,Avni,Hyderabad,New
+U007,Kian,Kolkata,Returning
+U008,Ishita,Jaipur,Loyal
+U009,Neil,Kochi,New
+U010,Mira,Ahmedabad,Returning
+U011,Aman,Bengaluru,Loyal
+U012,Kiara,Mumbai,New
+U013,Kabir,Pune,Returning
+U014,Tara,Delhi,Loyal
+U015,Dev,Chennai,New
+U016,Sana,Hyderabad,Returning

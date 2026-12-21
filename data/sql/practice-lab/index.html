@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Practise SQL with original synthetic datasets created for StratoCrux. Explore commerce, media and marketing data with guided challenges and solutions."><meta name="theme-color" content="#091516"><title>SQL Practice Lab | StratoCrux Data</title><link rel="icon" href="../../assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="styles.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head><body>
+<header><a class="brand" href="../../index.html"><img class="brand-logo" src="../../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><nav><a href="../index.html">SQL HUB</a><a href="../database-fundamentals.html">START HERE</a><a href="../../index.html">DATA HOME</a></nav></header>
+<main class="wrap"><section class="lab-hero"><p class="eyebrow">STRATOCRUX DATA / PRACTICAL LEARNING</p><h1>SQL PRACTICE<br><em>LAB.</em></h1><p class="intro">Move beyond reading queries. Explore original datasets, investigate questions, write SQL and compare your approach with worked solutions.</p><div class="chips"><span>ORIGINAL SYNTHETIC DATA</span><span>3 DATA DOMAINS</span><span>SQLITE-READY</span><span>GUIDED CHALLENGES</span></div></section>
+<section class="section"><div class="section-head"><div><p class="eyebrow">01 / CHOOSE A DATA WORLD</p><h2>DIFFERENT DATA.<br><em>MORE WAYS TO THINK.</em></h2></div><p>All records below were designed and generated specifically for StratoCrux. Names, organisations, events and measurements are fictional.</p></div><div class="packs">
+<article class="pack"><div class="pack-top"><span class="pack-num">DATASET / 001</span><span class="pack-icon">▦</span></div><h3>Commerce & Orders</h3><p>Explore customer profiles, product catalogues, orders, line items, discounts and payment outcomes.</p><div class="tagrow"><span>6 TABLES</span><span>RELATIONSHIPS</span><span>AGGREGATION</span><span>JOINS</span></div><div class="downloads"><a href="datasets/commerce/setup.sql" download>DOWNLOAD SQL SETUP ↓</a><a href="datasets/commerce/README.txt" download>DATA DICTIONARY ↓</a></div><details class="files"><summary>DOWNLOAD CSV TABLES</summary><a href="datasets/commerce/customers.csv" download>customers.csv</a><a href="datasets/commerce/categories.csv" download>categories.csv</a><a href="datasets/commerce/products.csv" download>products.csv</a><a href="datasets/commerce/orders.csv" download>orders.csv</a><a href="datasets/commerce/order_items.csv" download>order_items.csv</a><a href="datasets/commerce/payments.csv" download>payments.csv</a></details><div class="scenario"><b>Try asking:</b> Which product categories generate the most revenue? Which customers have never ordered?</div></article>
+<article class="pack media"><div class="pack-top"><span class="pack-num">DATASET / 002</span><span class="pack-icon">◉</span></div><h3>Media & Viewing</h3><p>Analyse a fictional streaming catalogue, viewer memberships, viewing sessions, ratings and devices.</p><div class="tagrow"><span>3 TABLES</span><span>LEFT JOIN</span><span>GROUPING</span><span>WINDOWS</span></div><div class="downloads"><a href="datasets/media/setup.sql" download>DOWNLOAD SQL SETUP ↓</a><a href="datasets/media/README.txt" download>DATA DICTIONARY ↓</a></div><details class="files"><summary>DOWNLOAD CSV TABLES</summary><a href="datasets/media/viewers.csv" download>viewers.csv</a><a href="datasets/media/titles.csv" download>titles.csv</a><a href="datasets/media/watch_history.csv" download>watch_history.csv</a></details><div class="scenario"><b>Try asking:</b> Which genres have the highest average rating? Which viewers watched the most minutes?</div></article>
+<article class="pack marketing"><div class="pack-top"><span class="pack-num">DATASET / 003</span><span class="pack-icon">⌁</span></div><h3>Marketing Campaigns</h3><p>Investigate campaign budgets, audience segments and synthetic delivery, open, click and conversion events.</p><div class="tagrow"><span>3 TABLES</span><span>RATES</span><span>CASE</span><span>CTEs</span></div><div class="downloads"><a href="datasets/marketing/setup.sql" download>DOWNLOAD SQL SETUP ↓</a><a href="datasets/marketing/README.txt" download>DATA DICTIONARY ↓</a></div><details class="files"><summary>DOWNLOAD CSV TABLES</summary><a href="datasets/marketing/campaigns.csv" download>campaigns.csv</a><a href="datasets/marketing/contacts.csv" download>contacts.csv</a><a href="datasets/marketing/campaign_touches.csv" download>campaign_touches.csv</a></details><div class="scenario"><b>Try asking:</b> Which channel has the highest click-through rate? Which campaign converts best?</div></article>
+</div></section>
+<section class="section setup"><div class="section-head"><div><p class="eyebrow">02 / GET YOUR DATABASE READY</p><h2>SET UP IN<br><em>THREE STEPS.</em></h2></div><p>The setup scripts create the tables and insert all synthetic records. Use a separate, new SQLite database for each dataset pack.</p></div><div class="setup-grid"><div class="setup-step"><span>01</span><b>Choose a dataset</b><p>Download one dataset's setup.sql file and save it locally.</p></div><div class="setup-step"><span>02</span><b>Create a database</b><p>Open a new SQLite database in a tool such as DB Browser for SQLite or SQLiteStudio.</p></div><div class="setup-step"><span>03</span><b>Run the script</b><p>Execute the setup.sql file. The tables and sample records will be created for you.</p></div></div><div class="notice"><strong>Why separate databases?</strong> The three packs are independent learning environments and may use common table names. Create one database for Commerce, one for Media and one for Marketing. The scripts reset tables within their own database when rerun, so don't run them in a database containing work you need to keep.</div></section>
+<section class="section challenges"><div class="section-head"><div><p class="eyebrow">03 / START SOLVING</p><h2>QUESTIONS FIRST.<br><em>QUERIES SECOND.</em></h2></div><p>Read each task, try it yourself, then reveal a suggested solution. There can be more than one valid way to write a query.</p></div>
+<div class="challenge-list">
+<article class="challenge"><div><span class="level">BEGINNER / COMMERCE</span><h3>01. Count orders by status</h3><p>Show each order_status and the number of orders in that status.</p></div><details><summary>REVEAL A SOLUTION</summary><pre>SELECT order_status, COUNT(*) AS order_count
+FROM orders
+GROUP BY order_status
+ORDER BY order_count DESC;</pre></details></article>
+<article class="challenge"><div><span class="level">BEGINNER / MEDIA</span><h3>02. List all documentary titles</h3><p>Return title_name and release_year for titles in the Documentary genre, newest first.</p></div><details><summary>REVEAL A SOLUTION</summary><pre>SELECT title_name, release_year
+FROM titles
+WHERE genre = 'Documentary'
+ORDER BY release_year DESC;</pre></details></article>
+<article class="challenge"><div><span class="level">BEGINNER / MARKETING</span><h3>03. Summarise campaign budgets</h3><p>Show the total budget by campaign channel.</p></div><details><summary>REVEAL A SOLUTION</summary><pre>SELECT channel, SUM(budget) AS total_budget
+FROM campaigns
+GROUP BY channel
+ORDER BY total_budget DESC;</pre></details></article>
+<article class="challenge"><div><span class="level">INTERMEDIATE / COMMERCE</span><h3>04. Find the top five products by net line revenue</h3><p>Join products to order_items. Calculate quantity × unit_price after discount. Exclude cancelled orders.</p></div><details><summary>REVEAL A SOLUTION</summary><pre>SELECT p.product_name,
+       ROUND(SUM(oi.quantity * oi.unit_price *
+         (1 - oi.discount_pct / 100.0)), 2) AS net_revenue
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON o.order_id = oi.order_id
+WHERE o.order_status <> 'Cancelled'
+GROUP BY p.product_id, p.product_name
+ORDER BY net_revenue DESC
+LIMIT 5;</pre></details></article>
+<article class="challenge"><div><span class="level">INTERMEDIATE / MEDIA</span><h3>05. Find viewers with at least three sessions</h3><p>Show each qualifying viewer's name and session count.</p></div><details><summary>REVEAL A SOLUTION</summary><pre>SELECT v.viewer_name, COUNT(*) AS sessions
+FROM viewers v
+JOIN watch_history w ON v.viewer_id = w.viewer_id
+GROUP BY v.viewer_id, v.viewer_name
+HAVING COUNT(*) >= 3
+ORDER BY sessions DESC;</pre></details></article>
+<article class="challenge"><div><span class="level">INTERMEDIATE / MARKETING</span><h3>06. Calculate click-through rate by channel</h3><p>CTR = clicks ÷ delivered messages. Return a percentage rounded to one decimal place.</p></div><details><summary>REVEAL A SOLUTION</summary><pre>SELECT c.channel,
+       ROUND(100.0 * SUM(t.clicked) /
+         NULLIF(SUM(t.delivered), 0), 1) AS ctr_percent
+FROM campaigns c
+JOIN campaign_touches t
+  ON c.campaign_id = t.campaign_id
+GROUP BY c.channel
+ORDER BY ctr_percent DESC;</pre></details></article>
+<article class="challenge"><div><span class="level">ADVANCED / COMMERCE</span><h3>07. Rank customers by completed spend</h3><p>Calculate each customer's spend on Delivered orders and rank customers from highest to lowest.</p></div><details><summary>REVEAL A SOLUTION</summary><pre>WITH customer_spend AS (
+  SELECT c.customer_id, c.customer_name,
+         SUM(o.order_total) AS delivered_spend
+  FROM customers c
+  JOIN orders o ON c.customer_id = o.customer_id
+  WHERE o.order_status = 'Delivered'
+  GROUP BY c.customer_id, c.customer_name
+)
+SELECT customer_name, delivered_spend,
+       RANK() OVER (ORDER BY delivered_spend DESC) AS spend_rank
+FROM customer_spend
+ORDER BY spend_rank;</pre></details></article>
+<article class="challenge"><div><span class="level">ADVANCED / MEDIA</span><h3>08. Rank titles within each genre</h3><p>Calculate average rating for each title and rank titles inside their genre. Ignore unrated sessions.</p></div><details><summary>REVEAL A SOLUTION</summary><pre>WITH title_scores AS (
+  SELECT t.title_id, t.title_name, t.genre,
+         AVG(w.rating) AS average_rating
+  FROM titles t
+  JOIN watch_history w ON t.title_id = w.title_id
+  WHERE w.rating IS NOT NULL
+  GROUP BY t.title_id, t.title_name, t.genre
+)
+SELECT title_name, genre, ROUND(average_rating, 2) AS avg_rating,
+       RANK() OVER (
+         PARTITION BY genre ORDER BY average_rating DESC
+       ) AS genre_rank
+FROM title_scores
+ORDER BY genre, genre_rank;</pre></details></article>
+</div></section>
+<section class="section"><div class="lab-footer"><h2>YOUR QUERY.<br><em>YOUR DISCOVERY.</em></h2><p>Datasets, tables and questions are designed for learning. Use them to test ideas, make mistakes and build confidence one query at a time.</p><a class="button" href="../index.html">BACK TO SQL LEARNING HUB ↗</a></div></section>
+</main><footer><a class="brand" href="../../index.html"><img class="brand-logo" src="../../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a><span>SQL PRACTICE LAB / ORIGINAL SYNTHETIC DATA</span><a href="https://stratocrux.pages.dev/">STRATOCRUX PARENT ↗</a></footer></body></html>

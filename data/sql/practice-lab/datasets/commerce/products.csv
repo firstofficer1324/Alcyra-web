@@ -1,0 +1,13 @@
+product_id,product_name,category_id,unit_price,stock_quantity
+P001,Arc Desk Lamp,CAT01,1899,42
+P002,Focus Notebook Set,CAT01,499,120
+P003,Pulse Wireless Headphones,CAT02,3499,28
+P004,Echo Mini Speaker,CAT02,2299,35
+P005,Vertex Laptop Stand,CAT04,1299,64
+P006,Orbit USB-C Hub,CAT04,1799,51
+P007,Nimbus Mechanical Keyboard,CAT03,4299,19
+P008,Lumen Webcam,CAT03,2599,26
+P009,Terra Insulated Bottle,CAT05,899,88
+P010,Halo Monitor Light,CAT01,1599,37
+P011,Cloud Desk Mat,CAT04,699,73
+P012,Mosaic Storage Tray,CAT05,799,59

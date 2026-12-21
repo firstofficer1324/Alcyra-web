@@ -1,0 +1,13 @@
+viewer_id,viewer_name,city,signup_date,membership_tier
+V001,Nila Rao,Bengaluru,2024-10-02,Basic
+V002,Omar Khan,Delhi,2024-10-11,Plus
+V003,Tia Dsouza,Goa,2024-11-03,Basic
+V004,Ritvik Sen,Kolkata,2024-11-22,Premium
+V005,Aditi Pillai,Chennai,2024-12-10,Plus
+V006,Zayn Mehta,Mumbai,2025-01-06,Basic
+V007,Ira Kapoor,Jaipur,2025-01-19,Premium
+V008,Dev Malhotra,Pune,2025-02-05,Plus
+V009,Mahi Das,Hyderabad,2025-02-21,Basic
+V010,Arnav Bose,Kochi,2025-03-14,Premium
+V011,Sia Thomas,Bengaluru,2025-03-28,Plus
+V012,Rehan Jain,Ahmedabad,2025-04-09,Basic
