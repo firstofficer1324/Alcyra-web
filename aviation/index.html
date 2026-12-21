@@ -3,127 +3,112 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="StratoCrux is an independent knowledge platform making complex ideas clear through visual learning, thoughtful explanations and practical exploration.">
-  <meta name="theme-color" content="#07131f">
-  <title>StratoCrux | Knowledge, made visible.</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Explore the science, systems and engineering behind flight with StratoCrux Aviation. Clear visual explanations for curious minds.">
+  <meta name="theme-color" content="#081426">
+  <title>STRATOCRUX AVIATION | Flight, explained.</title>
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{--bg:#07131f;--panel:#0c1d2b;--panel2:#102536;--ink:#edf4f7;--muted:#9aafbd;--cyan:#61d5e8;--line:rgba(194,220,233,.15);--gold:#e6ad68;--green:#77d8b4;--mono:"DM Mono",monospace;--sans:Manrope,Arial,sans-serif}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}a{color:inherit;text-decoration:none}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
-    .topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 max(24px,calc((100vw - 1180px)/2));position:relative;z-index:5;background:rgba(7,19,31,.92)}
-    .wordmark{font-size:18px;font-weight:800;letter-spacing:.16em;display:flex;align-items:center;gap:10px}.mark{display:inline-grid;place-items:center;width:32px;height:32px;border:1px solid rgba(97,213,232,.6);color:var(--cyan);font:500 12px var(--mono);letter-spacing:-.08em}
-    nav{display:flex;align-items:center;gap:34px;font:11px var(--mono);letter-spacing:.08em;color:#b9c9d2}nav a:hover{color:var(--cyan)}.nav-cta{border:1px solid rgba(97,213,232,.45);padding:12px 16px;color:var(--cyan)}
-    .hero{min-height:620px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px;padding:86px 0 70px;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;width:620px;height:620px;border:1px solid rgba(97,213,232,.09);border-radius:50%;right:-60px;top:5px;box-shadow:0 0 0 65px rgba(97,213,232,.018),0 0 0 130px rgba(97,213,232,.014)}
-    .eyebrow{font:10px var(--mono);letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:9px;box-shadow:0 0 14px var(--green)}
-    h1{font-size:clamp(54px,7.1vw,94px);line-height:.98;letter-spacing:-.075em;margin:24px 0 25px;font-weight:800}h1 em,h2 em{font-style:normal;color:var(--cyan)}.hero-sub{max-width:520px;color:#b3c3cc;font-size:17px;line-height:1.8}.hero-actions{display:flex;align-items:center;gap:26px;margin-top:34px}.button{display:inline-flex;align-items:center;gap:25px;padding:15px 19px;font:11px var(--mono);letter-spacing:.08em}.button-primary{background:var(--cyan);color:#07131f;font-weight:500}.text-link{font:10px var(--mono);letter-spacing:.08em;color:#c5d2d9}
-    .hero-art{height:430px;position:relative;display:grid;place-items:center}.orb{width:min(390px,90%);aspect-ratio:1;border-radius:50%;border:1px solid rgba(97,213,232,.28);position:relative;background:radial-gradient(circle at 50% 50%,rgba(97,213,232,.12),rgba(16,37,54,.1) 48%,transparent 70%);box-shadow:inset 0 0 75px rgba(97,213,232,.05),0 0 70px rgba(97,213,232,.04)}.orb:before,.orb:after{content:"";position:absolute;inset:13%;border:1px dashed rgba(97,213,232,.24);border-radius:50%;transform:rotate(35deg) scaleX(1.45)}.orb:after{transform:rotate(-35deg) scaleX(1.45);border-color:rgba(230,173,104,.2)}.core{position:absolute;inset:34%;display:grid;place-items:center;border:1px solid rgba(97,213,232,.5);border-radius:50%;background:#0c2231;box-shadow:0 0 55px rgba(97,213,232,.16);font-size:31px;font-weight:800;letter-spacing:.12em}.orbit-label{position:absolute;font:10px var(--mono);letter-spacing:.12em;color:#9bb3c1}.orbit-label.one{top:8%;left:4%}.orbit-label.two{right:-2%;bottom:16%;color:var(--gold)}.orbit-label.three{left:3%;bottom:12%}
-    .hero-foot{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;color:#718896;font:9px var(--mono);letter-spacing:.12em}
-    .statement{padding:82px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.statement-grid{display:grid;grid-template-columns:.7fr 1.3fr;gap:70px}.statement h2{font-size:clamp(34px,4vw,52px);line-height:1.1;letter-spacing:-.055em;margin:0}.statement-copy{max-width:630px;color:#b5c5ce;font-size:16px}.statement-copy .lead{font-size:20px;color:var(--ink);line-height:1.65;margin-top:0}
-    .divisions{padding:94px 0 105px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:34px}.section-head h2{font-size:clamp(38px,5vw,58px);line-height:1.02;letter-spacing:-.06em;margin:10px 0 0}.section-note{max-width:370px;color:var(--muted);font-size:13px;margin:0 0 4px}.division-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.division{min-height:390px;position:relative;overflow:hidden;padding:32px;border:1px solid var(--line);background:linear-gradient(145deg,#10283a,#0a1a27 68%);transition:transform .25s,border-color .25s}.division:hover{transform:translateY(-5px);border-color:rgba(97,213,232,.55)}.division.data{background:linear-gradient(145deg,#142d2d,#0a1b25 72%)}.division:after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(97,213,232,.15);border-radius:50%;right:-75px;top:65px;box-shadow:0 0 0 32px rgba(97,213,232,.025),0 0 0 68px rgba(97,213,232,.018)}.division.data:after{border-color:rgba(119,216,180,.18);box-shadow:0 0 0 32px rgba(119,216,180,.025),0 0 0 68px rgba(119,216,180,.018)}
-    .division-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.division-no{font:10px var(--mono);color:#8198a6}.division-icon{width:46px;height:46px;border:1px solid rgba(97,213,232,.35);display:grid;place-items:center;color:var(--cyan);font-size:23px}.data .division-icon{color:var(--green);border-color:rgba(119,216,180,.35)}.division h3{font-size:clamp(30px,4vw,46px);line-height:1;letter-spacing:-.06em;margin:66px 0 16px;position:relative;z-index:1}.division p{color:#b4c5ce;max-width:370px;font-size:14px;position:relative;z-index:1}.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;position:relative;z-index:1}.tags span{border:1px solid var(--line);padding:6px 9px;color:#b8c9d1;font:9px var(--mono);letter-spacing:.05em}.division-link{position:absolute;bottom:29px;left:32px;z-index:2;font:10px var(--mono);letter-spacing:.1em;color:var(--cyan)}.data .division-link{color:var(--green)}
-    .about{padding:78px 0 90px;background:#0a1a27;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.about h2{font-size:clamp(40px,5vw,60px);line-height:1;letter-spacing:-.065em;margin:14px 0}.about-copy{color:#b5c5ce;font-size:14px;max-width:520px}.principles{border-left:1px solid rgba(97,213,232,.4);padding-left:25px;margin-top:26px}.principles p{margin:9px 0;color:#d9e5eb;font-size:13px}.principles span{font:9px var(--mono);color:var(--cyan);margin-right:12px}
-    .closing{padding:76px 0;text-align:center}.closing h2{font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-.06em;margin:14px 0}.closing p{color:var(--muted);font-size:14px}.closing .button{margin-top:16px}
-    footer{border-top:1px solid var(--line);padding:26px max(24px,calc((100vw - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:20px;color:#8499a6;font:9px var(--mono);letter-spacing:.1em}footer .wordmark{font:800 14px var(--sans);color:var(--ink)}
-    @media(max-width:760px){.topbar{height:70px}.topbar nav{gap:14px}.topbar nav a:not(.nav-cta){display:none}.nav-cta{padding:10px 11px;font-size:9px}.hero{grid-template-columns:1fr;padding:70px 0 60px;gap:0}.hero-art{height:330px;order:2}.hero-foot{font-size:8px}.statement-grid,.about-grid{grid-template-columns:1fr;gap:28px}.division-grid{grid-template-columns:1fr}.division{min-height:360px}.section-head{display:block}.section-note{margin-top:18px}.statement{padding:64px 0}.divisions{padding:70px 0}.about{padding:65px 0}footer{flex-wrap:wrap;justify-content:flex-start}footer span:last-child{width:100%}}
-    @media(max-width:420px){.wrap{width:calc(100% - 34px)}.wordmark{font-size:15px}.hero-actions{align-items:flex-start;flex-direction:column;gap:17px}.hero-art{height:280px}.orb{width:260px}.division{padding:24px}.division-link{left:24px}.division h3{margin-top:54px}}
+    :root{--navy:#081426;--navy2:#0d2038;--blue:#153c61;--cyan:#69B9DF;--ice:#e8eff3;--muted:#91a5b6;--orange:#e6ad62;--line:rgba(210,228,239,.16);--mono:"DM Mono",monospace;--sans:Manrope,Arial,sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--navy);color:var(--ice);font-family:var(--sans);line-height:1.65}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 48px));margin:auto}
+    .topbar{height:78px;padding:0 max(24px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:5;background:rgba(8,20,38,.96)}
+    .brand{display:flex;align-items:center}.brand-logo{display:block;height:38px;width:auto;max-width:100%}
+    nav{display:flex;align-items:center;gap:30px;font:10px var(--mono);letter-spacing:.09em;color:#b4c3cf}nav a:hover{color:var(--cyan)}.nav-cta{border:1px solid rgba(105,185,223,.5);padding:11px 14px;color:var(--cyan)}
+    .eyebrow{font:10px var(--mono);letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-right:9px;box-shadow:0 0 13px var(--cyan)}
+    .hero{min-height:620px;display:grid;grid-template-columns:1.02fr .98fr;gap:35px;align-items:center;padding:82px 0 75px;position:relative}
+    h1{font-size:clamp(50px,6.8vw,88px);line-height:.98;letter-spacing:-.075em;margin:22px 0 25px;font-weight:800}h1 em,h2 em{font-style:normal;color:var(--cyan)}
+    .intro{max-width:530px;color:#b4c3cf;font-size:16px;line-height:1.85}.actions{display:flex;gap:24px;align-items:center;margin-top:32px}
+    .button{display:inline-flex;align-items:center;gap:25px;padding:14px 17px;background:var(--cyan);color:#07131f;font:500 10px var(--mono);letter-spacing:.08em}.quiet-link{font:10px var(--mono);letter-spacing:.08em;color:#c4d1da}
+    .visual{height:410px;display:grid;place-items:center;position:relative}.diagram{width:min(510px,100%);height:300px;border:1px solid rgba(105,185,223,.25);background:linear-gradient(145deg,rgba(21,60,97,.5),rgba(8,20,38,.5));padding:22px;position:relative}
+    .diagram-top{display:flex;justify-content:space-between;color:#9cb4c5;font:9px var(--mono);letter-spacing:.1em}.diagram svg{width:100%;height:225px;margin-top:13px;overflow:visible}.float{position:absolute;background:#102943;border:1px solid rgba(105,185,223,.35);padding:9px 12px;color:var(--cyan);font:9px var(--mono);letter-spacing:.08em}.float.a{top:22px;right:-7px}.float.b{bottom:22px;left:-9px}
+    .hero-foot{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:space-between;color:#72899a;font:9px var(--mono);letter-spacing:.1em}
+    .statement{padding:78px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.two-col{display:grid;grid-template-columns:.8fr 1.2fr;gap:65px}.statement h2,.about h2{font-size:clamp(36px,4.7vw,57px);line-height:1.04;letter-spacing:-.06em;margin:10px 0}.copy{max-width:650px;color:#b4c3cf;font-size:14px}.copy .lead{font-size:19px;line-height:1.65;color:var(--ice);margin-top:0}
+    .section{padding:88px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:28px;margin-bottom:32px}.section-head h2{font-size:clamp(36px,4.8vw,56px);line-height:1;letter-spacing:-.06em;margin:10px 0 0}.section-head p{max-width:390px;color:var(--muted);font-size:13px;margin:0}
+    .topics{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.topic{min-height:205px;padding:24px;border:1px solid var(--line);background:linear-gradient(145deg,#102945,#0b1b2e)}.topic small{font:9px var(--mono);letter-spacing:.1em;color:var(--cyan)}.topic h3{font-size:23px;letter-spacing:-.04em;margin:23px 0 7px}.topic p{margin:0;color:#aebdca;font-size:13px;max-width:440px}
+    .featured{padding:72px 0;background:#0b1b2d;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.feature-card{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;border:1px solid rgba(105,185,223,.25);padding:30px;background:linear-gradient(120deg,rgba(21,60,97,.44),rgba(9,25,43,.2))}.feature-card h3{font-size:clamp(27px,3.6vw,40px);line-height:1.08;letter-spacing:-.055em;margin:12px 0}.feature-card p{font-size:13px;color:#b4c4d0}.feature-art{border:1px solid rgba(105,185,223,.22);background:#08182a;padding:15px}.feature-art svg{display:block;width:100%;height:auto}.feature-card .button{margin-top:12px}
+    .about{padding:78px 0}.about .principles{border-left:1px solid rgba(105,185,223,.5);padding-left:24px;margin-top:24px}.principles p{color:#d1dce4;font-size:13px;margin:10px 0}.principles span{color:var(--cyan);font:10px var(--mono);margin-right:12px}
+    .closing{text-align:center;padding:75px 0 82px;border-top:1px solid var(--line)}.closing h2{font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-.06em;margin:12px 0}.closing p{color:var(--muted);font-size:14px}
+    footer{border-top:1px solid var(--line);padding:25px max(24px,calc((100vw - 1160px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px;color:#8499a8;font:9px var(--mono);letter-spacing:.1em}footer .brand-logo{height:31px}
+    @media(max-width:760px){.topbar{height:70px}nav{gap:13px}nav a:not(.nav-cta){display:none}.nav-cta{font-size:8px}.hero{grid-template-columns:1fr;padding:65px 0 58px;gap:0}.visual{height:330px;order:2}.diagram{width:93%;height:260px}.diagram svg{height:185px}.two-col{grid-template-columns:1fr;gap:24px}.section-head{display:block}.section-head p{margin-top:16px}.topics{grid-template-columns:1fr}.feature-card{grid-template-columns:1fr}.statement,.section,.about{padding:64px 0}footer{flex-wrap:wrap;justify-content:flex-start}footer span:last-child{width:100%}}
+    @media(max-width:420px){.wrap{width:calc(100% - 34px)}.brand-logo{height:32px}.actions{align-items:flex-start;flex-direction:column;gap:16px}.visual{height:285px}.diagram{padding:14px}.float{font-size:8px}.feature-card{padding:20px}}
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="wordmark" href="index.html" aria-label="StratoCrux home"><span class="mark">A/</span> StratoCrux</a>
+    <a class="brand" href="index.html" aria-label="StratoCrux Aviation home"><img class="brand-logo" src="assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
     <nav aria-label="Main navigation">
-      <a href="#divisions">DIVISIONS</a>
-      <a href="#about">ABOUT</a>
-      <a class="nav-cta" href="#divisions">EXPLORE StratoCrux ↗</a>
+      <a href="#explore">EXPLORE</a><a href="#about">ABOUT</a><a class="nav-cta" href="how-aircraft-fly.html">FEATURED EXPLAINER ↗</a>
     </nav>
   </header>
-
   <main>
     <section class="hero wrap">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse"></span> AN INDEPENDENT KNOWLEDGE PLATFORM</p>
-        <h1>KNOWLEDGE,<br><em>MADE VISIBLE.</em></h1>
-        <p class="hero-sub">StratoCrux is a home for curiosity. We explore complex subjects through clear explanations, visual thinking and ideas that make you see the world differently.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#divisions">EXPLORE OUR DIVISIONS <span>↗</span></a>
-          <a class="text-link" href="#about">DISCOVER THE BIGGER IDEA ↓</a>
-        </div>
+      <div>
+        <p class="eyebrow"><span class="pulse"></span> STRATOCRUX / DIVISION 001</p>
+        <h1>UNDERSTAND<br>THE SCIENCE<br>OF <em>FLIGHT.</em></h1>
+        <p class="intro">Explore the principles, systems and engineering that make flight possible. Clear visual explanations for curious minds, from the forces on a wing to the technology inside an aircraft.</p>
+        <div class="actions"><a class="button" href="#explore">EXPLORE AVIATION <span>↗</span></a><a class="quiet-link" href="https://stratocrux.pages.dev/">BACK TO STRATOCRUX ↗</a></div>
       </div>
-      <div class="hero-art" aria-label="Abstract StratoCrux brand mark surrounded by orbital lines">
-        <div class="orb">
-          <div class="core">A/</div>
-          <span class="orbit-label one">IDEAS / 01</span>
-          <span class="orbit-label two">KNOWLEDGE IN MOTION</span>
-          <span class="orbit-label three">EXPLORE / UNDERSTAND</span>
+      <div class="visual">
+        <div class="diagram">
+          <div class="diagram-top"><span>FLIGHT SCIENCE / 001</span><span>WING + AIRFLOW</span></div>
+          <svg viewBox="0 0 560 250" role="img" aria-label="Conceptual wing profile with airflow and lift direction">
+            <g fill="none" stroke="#69B9DF" stroke-width="2" opacity=".7">
+              <path d="M0 55 C120 25 330 34 555 5"/><path d="M0 95 C140 62 330 70 555 44"/><path d="M0 135 C140 105 330 110 555 86"/><path d="M0 175 C140 160 330 150 555 130"/><path d="M0 215 C140 204 330 190 555 176"/>
+            </g>
+            <path d="M72 151 C185 88 355 82 485 105 C505 109 505 120 485 130 C355 190 185 205 72 151Z" fill="#b9cfdd" stroke="#f2f7fa" stroke-width="2"/>
+            <path d="M280 92V28m0 0-9 15m9-15 9 15" fill="none" stroke="#e6ad62" stroke-width="3"/><text x="296" y="34" fill="#e6ad62" font-size="13" font-family="monospace">LIFT</text>
+          </svg>
         </div>
+        <span class="float a">AERODYNAMICS / 01</span><span class="float b">QUESTION THE FLOW</span>
       </div>
-      <div class="hero-foot"><span>01 — ONE CURIOSITY, MANY DIRECTIONS</span><span>SCROLL TO EXPLORE ↓</span></div>
+      <div class="hero-foot"><span>FLIGHT / SCIENCE / ENGINEERING</span><span>SCROLL TO EXPLORE ↓</span></div>
     </section>
 
     <section class="statement">
-      <div class="wrap statement-grid">
-        <div><p class="eyebrow">01 / OUR POINT OF VIEW</p><h2>COMPLEXITY<br>DESERVES<br><em>CLARITY.</em></h2></div>
-        <div class="statement-copy">
-          <p class="lead">The world is full of fascinating systems, powerful ideas and questions worth asking.</p>
-          <p>But understanding them shouldn't require decoding a wall of jargon. StratoCrux turns knowledge into something approachable and engaging, without losing the detail that makes it meaningful.</p>
-          <p>Different subjects. Different perspectives. One shared belief: when an idea becomes clear, curiosity goes further.</p>
-        </div>
+      <div class="wrap two-col">
+        <div><p class="eyebrow">01 / THE IDEA</p><h2>LOOK BEYOND<br>THE <em>WINGS.</em></h2></div>
+        <div class="copy"><p class="lead">Every flight is a meeting point of physics, engineering, design and human decision-making.</p><p>StratoCrux Aviation explores the ideas behind that meeting point. We break down complex concepts without diluting the science, using clear explanations and visual thinking to make aviation easier to understand.</p></div>
       </div>
     </section>
 
-    <section class="divisions wrap" id="divisions">
-      <div class="section-head">
-        <div><p class="eyebrow">02 / EXPLORE StratoCrux</p><h2>ONE PLATFORM.<br><em>MANY WORLDS.</em></h2></div>
-        <p class="section-note">Start with a subject that sparks your curiosity. Each StratoCrux division has its own focus, content and destination.</p>
-      </div>
-      <div class="division-grid">
-        <a class="division aviation" href="/aviation/">
-          <div class="division-top"><span class="division-no">DIVISION / 001</span><span class="division-icon">✈</span></div>
-          <h3>StratoCrux<br>AVIATION</h3>
-          <p>Explore the science, engineering and systems behind flight. From aerodynamics to aircraft technology, make the invisible mechanics of aviation visible.</p>
-          <div class="tags"><span>FLIGHT SCIENCE</span><span>AIRCRAFT SYSTEMS</span><span>ENGINEERING</span></div>
-          <span class="division-link">ENTER AVIATION ↗</span>
-        </a>
-        <a class="division data" href="/data/">
-          <div class="division-top"><span class="division-no">DIVISION / 002</span><span class="division-icon">⌘</span></div>
-          <h3>StratoCrux<br>DATA</h3>
-          <p>Turn spreadsheets, databases and business problems into useful insight. Learn practical tools and analytical thinking through clear, real-world examples.</p>
-          <div class="tags"><span>EXCEL</span><span>SQL</span><span>POWER BI</span><span>ANALYTICS</span></div>
-          <span class="division-link">ENTER DATA ↗</span>
-        </a>
+    <section class="section wrap" id="explore">
+      <div class="section-head"><div><p class="eyebrow">02 / EXPLORE AVIATION</p><h2>FOUR WAYS TO<br><em>UNDERSTAND FLIGHT.</em></h2></div><p>Start with a topic that catches your attention. Each area reveals another part of the system that keeps aircraft moving through the sky.</p></div>
+      <div class="topics">
+        <article class="topic"><small>FIELD / 001</small><h3>Aerodynamics</h3><p>Lift, drag, stability, control and the airflow around an aircraft.</p></article>
+        <article class="topic"><small>FIELD / 002</small><h3>Aircraft Systems</h3><p>Engines, hydraulics, electrics, flight controls and the systems working behind the scenes.</p></article>
+        <article class="topic"><small>FIELD / 003</small><h3>Meteorology</h3><p>Atmospheric conditions, clouds, pressure systems and weather phenomena that shape flight.</p></article>
+        <article class="topic"><small>FIELD / 004</small><h3>Navigation & Operations</h3><p>How aircraft plan, navigate and operate safely within a coordinated aviation system.</p></article>
       </div>
     </section>
 
-    <section class="about" id="about">
-      <div class="wrap about-grid">
-        <div><p class="eyebrow">03 / ABOUT StratoCrux</p><h2>BUILT AROUND<br><em>CURIOSITY.</em></h2></div>
-        <div class="about-copy">
-          <p>StratoCrux is an independent knowledge brand bringing together distinct fields under one roof. We believe learning can be rigorous without being intimidating, and visual without being superficial.</p>
-          <p>Today, that means exploring aviation and data. Tomorrow, it can mean opening the door to more disciplines, as long as they share the same commitment to clear thinking and useful knowledge.</p>
-          <div class="principles">
-            <p><span>01</span> Make the complex understandable.</p>
-            <p><span>02</span> Put substance before noise.</p>
-            <p><span>03</span> Let curiosity lead the way.</p>
+    <section class="featured">
+      <div class="wrap">
+        <div class="feature-card">
+          <div><p class="eyebrow">03 / FEATURED EXPLAINER · 001</p><h3>How does an aircraft actually fly?</h3><p>Four forces, a wing and a remarkable amount of physics. Start with the fundamentals of lift and discover how an aircraft stays in the sky.</p><a class="button" href="how-aircraft-fly.html">READ THE EXPLAINER ↗</a></div>
+          <div class="feature-art">
+            <svg viewBox="0 0 520 230" role="img" aria-label="Four forces acting on an aircraft">
+              <g stroke="#69B9DF" stroke-width="2" fill="none" opacity=".75"><path d="M25 62h470M25 170h470"/></g>
+              <path d="M115 116h280l45 10-45 10H115l-42-10Z" fill="#d6e2e9"/><path d="M235 119 286 53l22-5-16 71M235 123 286 184l22 4-16-65" fill="#a9c4d5"/>
+              <g stroke="#e6ad62" stroke-width="3" fill="none"><path d="M255 49V10m0 0-8 13m8-13 8 13"/><path d="M255 185v37m0 0-8-13m8 13 8-13"/></g>
+              <g stroke="#69B9DF" stroke-width="3" fill="none"><path d="M415 126h85m0 0-13-8m13 8-13 8"/><path d="M70 126H15m0 0 13-8m-13 8 13 8"/></g>
+              <g fill="#e8eff3" font-family="monospace" font-size="12"><text x="270" y="17">LIFT</text><text x="270" y="218">WEIGHT</text><text x="438" y="112">THRUST</text><text x="18" y="112">DRAG</text></g>
+            </svg>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="closing wrap">
-      <p class="eyebrow">THE NEXT QUESTION IS YOURS.</p>
-      <h2>FOLLOW YOUR<br><em>CURIOSITY.</em></h2>
-      <p>Find a subject. Explore an idea. See what becomes clear.</p>
-      <a class="button button-primary" href="#divisions">CHOOSE YOUR DIRECTION ↗</a>
+    <section class="about" id="about">
+      <div class="wrap two-col">
+        <div><p class="eyebrow">04 / ABOUT THIS DIVISION</p><h2>SCIENCE, WITHOUT<br>THE <em>SHORTCUTS.</em></h2></div>
+        <div class="copy"><p>Our goal is to make aviation knowledge approachable while respecting its technical depth. We favour sound explanations, useful diagrams and careful sourcing over oversimplified shortcuts.</p><div class="principles"><p><span>01</span> Understand the principle.</p><p><span>02</span> Visualise the system.</p><p><span>03</span> Follow the evidence.</p></div></div>
+      </div>
     </section>
-  </main>
 
-  <footer>
-    <a class="wordmark" href="index.html"><span class="mark">A/</span> StratoCrux</a>
-    <span>INDEPENDENT KNOWLEDGE PLATFORM</span>
-    <span>© 2026 / MADE FOR THE CURIOUS</span>
-  </footer>
+    <section class="closing wrap"><p class="eyebrow">PART OF THE STRATOCRUX KNOWLEDGE PLATFORM</p><h2>STAY CURIOUS.<br><em>LOOK CLOSER.</em></h2><p>Explore more disciplines across StratoCrux.</p><a class="quiet-link" href="https://stratocrux.pages.dev/">VISIT STRATOCRUX PARENT ↗</a></section>
+  </main>
+  <footer><a class="brand" href="https://stratocrux.pages.dev/" aria-label="StratoCrux parent home"><img class="brand-logo" src="assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a><span>AN INDEPENDENT AVIATION KNOWLEDGE DIVISION</span><span>© 2026 / STRATOCRUX</span></footer>
 </body>
 </html>

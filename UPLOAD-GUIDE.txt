@@ -1,0 +1,32 @@
+STRATOCRUX WEBSITE REPLACEMENT PACKAGE
+======================================
+
+This package is based on the repository ZIP supplied by the user.
+
+WHAT'S INCLUDED
+- Updated parent homepage with the StratoCrux wordmark and favicon.
+- A proper StratoCrux Aviation homepage.
+- Updated aircraft-flight article branding.
+- Updated StratoCrux Data and SQL pages with the division-specific logo.
+- Updated aviation and SQL stylesheets for image wordmarks.
+- Brand SVG assets in each deployment folder.
+- Updated README and replacement notes.
+
+IMPORTANT FINDING
+The supplied repository had identical copies of the parent homepage in:
+- /index.html
+- /aviation/index.html
+
+The Aviation homepage has been rebuilt as its own division landing page, with a featured link to the existing how-aircraft-fly article. The article content has been preserved.
+
+CLOUDFlare URLS USED
+- Parent: https://stratocrux.pages.dev/
+- Aviation: https://stratocrux-aviation.pages.dev/
+- Data: https://stratocrux-data.pages.dev/
+
+Check that these exact production hostnames appear in your Cloudflare dashboard. If you used different project names, update those URLs before publishing.
+
+HOW TO APPLY
+The files are arranged using their repository-relative paths. Replace the matching files in the GitHub repository with these versions, then commit all changes to main. Do not delete any other repository files.
+
+All local HTML references were checked against the supplied repository structure. Each changed page's local CSS, JavaScript, favicon, and article links resolve.

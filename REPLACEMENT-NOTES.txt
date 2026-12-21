@@ -1,0 +1,32 @@
+STRATOCRUX WEBSITE BRAND UPDATE
+=================================
+
+This package contains replacement files from the supplied stratocrux-web-main.zip.
+
+Upload/replace these paths in the GitHub repository:
+
+- index.html
+- aviation/index.html
+- aviation/how-aircraft-fly.html
+- aviation/styles.css
+- data/index.html
+- data/sql/index.html
+- data/sql/select-from-where.html
+- data/sql/styles.css
+- README.md
+
+The package intentionally does not include your existing SVG assets because the supplied repository already contains the parent, Aviation and Data SVG logo files in the correct assets/brand directories.
+
+IMPORTANT FINDING:
+In the supplied repository archive, aviation/index.html was byte-for-byte identical to the parent root index.html. It was therefore replaced with a proper StratoCrux Aviation division homepage that links to the existing aircraft-flight article.
+
+The parent homepage links to:
+- https://stratocrux-aviation.pages.dev/
+- https://stratocrux-data.pages.dev/
+
+The Data and SQL pages link back to:
+- https://stratocrux.pages.dev/
+
+Confirm these are the exact production hostnames in your Cloudflare dashboard before publishing. If your project names differ, update those URLs accordingly.
+
+The Aviation article and SQL lesson content have been preserved. Branding, logos, favicons, browser titles and navigation have been updated.
