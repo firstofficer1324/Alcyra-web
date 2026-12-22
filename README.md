@@ -1,5 +1,6 @@
 # StratoCrux Interactive SQL Lab v1
 
+
 A browser-based PostgreSQL sandbox for the StratoCrux Data learning track.
 
 ## What is included
