@@ -33,22 +33,25 @@
     footer{border-top:1px solid var(--line);padding:25px max(24px,calc((100vw - 1160px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px;color:#8499a8;font:9px var(--mono);letter-spacing:.1em}footer .brand-logo{height:31px}
     @media(max-width:760px){.topbar{height:70px}nav{gap:13px}nav a:not(.nav-cta){display:none}.nav-cta{font-size:8px}.hero{grid-template-columns:1fr;padding:65px 0 58px;gap:0}.visual{height:330px;order:2}.diagram{width:93%;height:260px}.diagram svg{height:185px}.two-col{grid-template-columns:1fr;gap:24px}.section-head{display:block}.section-head p{margin-top:16px}.topics{grid-template-columns:1fr}.feature-card{grid-template-columns:1fr}.statement,.section,.about{padding:64px 0}footer{flex-wrap:wrap;justify-content:flex-start}footer span:last-child{width:100%}}
     @media(max-width:420px){.wrap{width:calc(100% - 34px)}.brand-logo{height:32px}.actions{align-items:flex-start;flex-direction:column;gap:16px}.visual{height:285px}.diagram{padding:14px}.float{font-size:8px}.feature-card{padding:20px}}
+  
+    .community-feature{padding:76px 0;background:#0b1b2d;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.community-feature-inner{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}.community-feature h2{font-size:clamp(38px,4.8vw,58px);line-height:1.02;letter-spacing:-.06em;margin:10px 0}.community-feature h2 em{font-style:normal;color:var(--cyan)}.community-feature-copy{max-width:620px;color:#b4c3cf;font-size:14px}.community-feature-copy .button{margin-top:12px}
+    @media(max-width:760px){.community-feature{padding:62px 0}.community-feature-inner{grid-template-columns:1fr;gap:22px}}
   </style>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="index.html" aria-label="StratoCrux Aviation home"><img class="brand-logo" src="assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
     <nav aria-label="Main navigation">
-      <a href="#explore">EXPLORE</a><a href="#about">ABOUT</a><a class="nav-cta" href="how-aircraft-fly.html">FEATURED EXPLAINER ↗</a>
+      <a href="community/">COMMUNITY</a><a href="#explore">EXPLORE</a><a href="#about">ABOUT</a><a class="nav-cta" href="community/">JOIN THE COMMUNITY ↗</a>
     </nav>
   </header>
   <main>
     <section class="hero wrap">
       <div>
         <p class="eyebrow"><span class="pulse"></span> STRATOCRUX / DIVISION 001</p>
-        <h1>UNDERSTAND<br>THE SCIENCE<br>OF <em>FLIGHT.</em></h1>
-        <p class="intro">Explore the principles, systems and engineering that make flight possible. Clear visual explanations for curious minds, from the forces on a wing to the technology inside an aircraft.</p>
-        <div class="actions"><a class="button" href="#explore">EXPLORE AVIATION <span>↗</span></a><a class="quiet-link" href="https://stratocrux.pages.dev/">BACK TO STRATOCRUX ↗</a></div>
+        <h1>AVIATION IS BETTER<br>WHEN KNOWLEDGE<br><em>IS SHARED.</em></h1>
+        <p class="intro">Ask the questions you're curious about. Share what you've learned. Explore aviation with students, pilots, engineers and instructors who bring different perspectives to the same subject.</p>
+        <div class="actions"><a class="button" href="community/">JOIN THE COMMUNITY <span>↗</span></a><a class="quiet-link" href="#explore">EXPLORE AVIATION KNOWLEDGE ↓</a></div>
       </div>
       <div class="visual">
         <div class="diagram">
@@ -70,6 +73,13 @@
       <div class="wrap two-col">
         <div><p class="eyebrow">01 / THE IDEA</p><h2>LOOK BEYOND<br>THE <em>WINGS.</em></h2></div>
         <div class="copy"><p class="lead">Every flight is a meeting point of physics, engineering, design and human decision-making.</p><p>StratoCrux Aviation explores the ideas behind that meeting point. We break down complex concepts without diluting the science, using clear explanations and visual thinking to make aviation easier to understand.</p></div>
+      </div>
+    </section>
+
+    <section class="community-feature">
+      <div class="wrap community-feature-inner">
+        <div><p class="eyebrow">01 / THE KNOWLEDGE NETWORK</p><h2>ASK. ANSWER.<br><em>LEARN TOGETHER.</em></h2></div>
+        <div class="community-feature-copy"><p>Not every useful explanation has to come from a textbook. A fellow student may have found a clearer way to explain a concept. An engineer may offer a different perspective. An instructor may help connect the theory to practice.</p><a class="button" href="community/">EXPLORE COMMUNITY DISCUSSIONS <span>↗</span></a></div>
       </div>
     </section>
 
@@ -107,7 +117,7 @@
       </div>
     </section>
 
-    <section class="closing wrap"><p class="eyebrow">PART OF THE STRATOCRUX KNOWLEDGE PLATFORM</p><h2>STAY CURIOUS.<br><em>LOOK CLOSER.</em></h2><p>Explore more disciplines across StratoCrux.</p><a class="quiet-link" href="https://stratocrux.pages.dev/">VISIT STRATOCRUX PARENT ↗</a></section>
+    <section class="closing wrap"><p class="eyebrow">PART OF THE STRATOCRUX KNOWLEDGE PLATFORM</p><h2>YOUR QUESTION<br>COULD <em>HELP SOMEONE.</em></h2><p>Join the conversation and share what you know.</p><a class="button" href="community/">ENTER THE COMMUNITY ↗</a><p style="margin-top:22px"><a class="quiet-link" href="https://stratocrux.pages.dev/">VISIT STRATOCRUX PARENT ↗</a></p></section>
   </main>
   <footer><a class="brand" href="https://stratocrux.pages.dev/" aria-label="StratoCrux parent home"><img class="brand-logo" src="assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a><span>AN INDEPENDENT AVIATION KNOWLEDGE DIVISION</span><span>© 2026 / STRATOCRUX</span></footer>
 </body>

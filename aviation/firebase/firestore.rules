@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verifiedMember() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function validRole(role) {
+      return role in ['student', 'pilot', 'instructor', 'engineer', 'enthusiast', 'other'];
+    }
+
+    function validQuestion(data) {
+      return data.title is string
+        && data.title.size() >= 12
+        && data.title.size() <= 140
+        && data.body is string
+        && data.body.size() >= 30
+        && data.body.size() <= 5000
+        && data.category in [
+          'Principles of Flight', 'Meteorology', 'Air Navigation',
+          'Aircraft Systems', 'Flight Operations', 'Aviation Regulations',
+          'Aircraft Engineering', 'Training & Learning', 'Other'
+        ]
+        && data.tags is list
+        && data.tags.size() <= 5;
+    }
+
+    match /profiles/{userId} {
+      // Only public profile fields belong here. Never store email addresses or private data.
+      allow get, list: if true;
+
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['displayName', 'role', 'bio', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['displayName', 'role', 'bio', 'createdAt', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 60
+        && validRole(request.resource.data.role)
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 280
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'role', 'bio', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 60
+        && validRole(request.resource.data.role)
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 280
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    match /questions/{questionId} {
+      // Questions and answers are public to read. Posting requires a verified account.
+      allow get, list: if true;
+
+      allow create: if verifiedMember()
+        && request.resource.data.keys().hasOnly(['title', 'body', 'category', 'tags', 'authorId', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['title', 'body', 'category', 'tags', 'authorId', 'createdAt', 'updatedAt'])
+        && validQuestion(request.resource.data)
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if verifiedMember()
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'category', 'tags', 'updatedAt'])
+        && validQuestion(request.resource.data)
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      // Deletion and moderation are handled by an administrator in the Firebase console.
+      allow delete: if false;
+
+      match /answers/{answerId} {
+        allow get, list: if true;
+
+        allow create: if verifiedMember()
+          && request.resource.data.keys().hasOnly(['body', 'authorId', 'createdAt', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['body', 'authorId', 'createdAt', 'updatedAt'])
+          && request.resource.data.body is string
+          && request.resource.data.body.size() >= 20
+          && request.resource.data.body.size() <= 5000
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if verifiedMember()
+          && resource.data.authorId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'updatedAt'])
+          && request.resource.data.body is string
+          && request.resource.data.body.size() >= 20
+          && request.resource.data.body.size() <= 5000
+          && request.resource.data.authorId == resource.data.authorId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if false;
+      }
+    }
+
+    match /reports/{reportId} {
+      // Reports can be submitted by verified members. Clients cannot read or alter reports.
+      allow create: if verifiedMember()
+        && request.resource.data.keys().hasOnly(['reporterId', 'targetType', 'targetId', 'reason', 'details', 'createdAt'])
+        && request.resource.data.keys().hasAll(['reporterId', 'targetType', 'targetId', 'reason', 'details', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.targetType in ['question', 'answer']
+        && request.resource.data.targetId is string
+        && request.resource.data.reason in ['spam', 'harassment', 'misinformation', 'unsafe-advice', 'other']
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 1000
+        && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if false;
+    }
+  }
+}

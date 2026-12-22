@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426"><title>Sign In | StratoCrux Aviation Community</title>
+  <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="community.css">
+</head>
+<body data-page="login">
+  <header class="site-header">
+    <a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
+    <nav class="main-nav"><a href="../index.html">AVIATION HOME</a><a class="active" href="index.html">COMMUNITY</a></nav>
+    <div class="header-actions"><a class="sign-in-link" href="index.html">BACK TO COMMUNITY</a></div>
+  </header>
+  <main class="shell page-shell narrow-shell auth-page">
+    <a class="back-link" href="index.html">← BACK TO COMMUNITY</a>
+    <div class="page-intro"><p class="eyebrow">STRATOCRUX / MEMBER ACCESS</p><h1>JOIN THE <em>CONVERSATION.</em></h1><p>Read openly. Sign in when you're ready to ask, answer and contribute.</p></div>
+    <section class="form-card auth-card">
+      <div class="auth-tabs"><button type="button" class="auth-tab active" id="tab-signin">SIGN IN</button><button type="button" class="auth-tab" id="tab-signup">CREATE ACCOUNT</button></div>
+      <div id="google-auth-wrap"><button id="google-signin" class="google-button" type="button"><span class="google-mark">G</span> Continue with Google</button><div class="or-divider"><span>OR USE EMAIL</span></div></div>
+      <form id="auth-form">
+        <div id="signup-fields" class="hidden">
+          <label class="field-label" for="display-name">Display name</label><input id="display-name" maxlength="60" placeholder="How should we address you?">
+          <label class="field-label" for="member-role">Your current perspective</label>
+          <select id="member-role"><option value="student">Student / aspiring pilot</option><option value="pilot">Pilot</option><option value="instructor">Instructor</option><option value="engineer">Aviation engineer</option><option value="enthusiast" selected>Aviation enthusiast</option><option value="other">Other</option></select>
+          <p class="field-note">Roles are self-described. Professional credentials are not verified by selecting a role.</p>
+        </div>
+        <label class="field-label" for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label class="field-label" for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+        <button class="button button-full" id="auth-submit" type="submit">SIGN IN <span>↗</span></button>
+      </form>
+      <button id="forgot-password" class="text-button" type="button">Forgot password?</button>
+      <div id="verification-panel" class="notice notice-info hidden"><strong>Verify your email address</strong><p>We've sent a verification link. Check your inbox, then return here and sign in again.</p><button id="resend-verification" class="text-button" type="button">Resend verification email</button></div>
+      <p id="auth-status" class="form-status" role="status"></p>
+      <div class="privacy-note">By joining, you agree to participate respectfully. Don't post personal data, confidential material or operational instructions in community discussions.</div>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a><span>AN AVIATION KNOWLEDGE NETWORK</span><span>© 2026 STRATOCRUX</span></footer>
+  <script type="module" src="community.js"></script>
+</body>
+</html>

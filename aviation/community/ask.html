@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426"><title>Ask a Question | StratoCrux Aviation</title>
+  <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="community.css">
+</head>
+<body data-page="ask">
+  <header class="site-header">
+    <a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
+    <nav class="main-nav"><a href="../index.html">AVIATION HOME</a><a class="active" href="index.html">COMMUNITY</a><a href="../how-aircraft-fly.html">LEARN</a></nav>
+    <div class="header-actions"><a class="sign-in-link" id="auth-nav" href="login.html?next=ask.html">SIGN IN</a></div>
+  </header>
+  <main class="shell page-shell narrow-shell">
+    <a class="back-link" href="index.html">← BACK TO COMMUNITY</a>
+    <div class="page-intro"><p class="eyebrow">01 / START A CONVERSATION</p><h1>ASK THE <em>COMMUNITY.</em></h1><p>Share enough context for others to understand what you're asking. Clear questions make better discussions.</p></div>
+    <div id="ask-gate" class="auth-gate hidden"></div>
+    <form id="ask-form" class="form-card hidden">
+      <label class="field-label" for="question-title">Question title <span>12–140 characters</span></label>
+      <input id="question-title" name="title" maxlength="140" minlength="12" required placeholder="e.g. Why does lift decrease beyond the critical angle of attack?">
+      <label class="field-label" for="question-category">Topic</label>
+      <select id="question-category" name="category" required></select>
+      <label class="field-label" for="question-body">Add details <span>30–5,000 characters</span></label>
+      <textarea id="question-body" name="body" rows="8" minlength="30" maxlength="5000" required placeholder="Explain what you already understand, where you're getting stuck, and what you've tried so far."></textarea>
+      <label class="field-label" for="question-tags">Tags <span>Optional · comma-separated</span></label>
+      <input id="question-tags" name="tags" maxlength="120" placeholder="aerodynamics, lift, principles-of-flight">
+      <div class="form-guidance"><strong>Before posting</strong><p>Don't include personal, confidential or operationally sensitive information. For operational, maintenance or regulatory matters, refer to current approved documentation and qualified professionals.</p></div>
+      <div class="form-actions"><button class="button" type="submit" id="submit-question">PUBLISH QUESTION <span>↗</span></button><span id="ask-status" class="inline-status" role="status"></span></div>
+    </form>
+  </main>
+  <footer class="site-footer"><a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a><span>AN AVIATION KNOWLEDGE NETWORK</span><span>© 2026 STRATOCRUX</span></footer>
+  <script type="module" src="community.js"></script>
+</body>
+</html>

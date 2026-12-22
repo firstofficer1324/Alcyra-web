@@ -1,0 +1,13 @@
+STRATOCRUX AVIATION COMMUNITY MVP
+
+Files in this package:
+- aviation/index.html (replacement Aviation homepage; now community-first)
+- aviation/community/ (public feed, question page, ask page, login page, JS, CSS and Firebase config)
+- firebase/firestore.rules (security rules to publish in Firebase Console)
+- README-COMMUNITY-SETUP.md (full setup and upload instructions)
+
+Important:
+- This package does not include or overwrite existing aviation articles or brand SVGs.
+- It does replace aviation/index.html.
+- Fill in aviation/community/firebase-config.js with your Firebase Web App config before pushing to production.
+- Deploy the provided Firestore rules in Firebase Console. Do NOT use Firestore Test Mode.
