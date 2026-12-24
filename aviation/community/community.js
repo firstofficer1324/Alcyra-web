@@ -1,5 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
+  initializeAppCheck, ReCaptchaEnterpriseProvider
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   updateProfile, sendEmailVerification, sendPasswordResetEmail,
@@ -10,6 +13,11 @@ import {
   query, orderBy, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+
+// Public reCAPTCHA Enterprise site key registered for this Firebase App Check app.
+// Replace the placeholder with the SAME site key used when registering App Check in Firebase.
+// This is a public site key, not a secret key. Never place a reCAPTCHA secret or service-account key here.
+const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LffW08uAAAAAHpPaumR86rIP7eTvLjEwz8bLnc6";
 
 const CATEGORIES = [
   "Principles of Flight", "Meteorology", "Air Navigation", "Aircraft Systems",
@@ -61,6 +69,19 @@ function renderAuthNav(user) {
 }
 function configWarning() {
   const message = "Community setup is not connected yet. Add your Firebase web-app configuration in firebase-config.js, then enable Authentication and deploy the supplied Firestore rules.";
+  for (const id of ["feed-status", "question-status", "ask-gate", "auth-status"]) {
+    const el = $(id);
+    if (el) { el.textContent = message; show(el, true); }
+  }
+  show($("question-list"), false);
+  show($("ask-form"), false);
+  show($("question-content"), false);
+  show($("answers-section"), false);
+  show($("auth-form"), false);
+  show($("google-auth-wrap"), false);
+}
+function appCheckConfigWarning() {
+  const message = "Community security setup is incomplete. Add the registered reCAPTCHA Enterprise site key to community.js before using the community.";
   for (const id of ["feed-status", "question-status", "ask-gate", "auth-status"]) {
     const el = $(id);
     if (el) { el.textContent = message; show(el, true); }
@@ -355,7 +376,17 @@ async function initLoginPage() {
 }
 function init() {
   if (!configReady) return configWarning();
-  const app = initializeApp(firebaseConfig); auth = getAuth(app); db = getFirestore(app);
+  if (!RECAPTCHA_ENTERPRISE_SITE_KEY || RECAPTCHA_ENTERPRISE_SITE_KEY.includes("PASTE_")) return appCheckConfigWarning();
+
+  const app = initializeApp(firebaseConfig);
+  initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
+    isTokenAutoRefreshEnabled: true
+  });
+
+  // Initialize Firebase services only after App Check has been activated.
+  auth = getAuth(app);
+  db = getFirestore(app);
   initCategoryControls();
   const page = document.body.dataset.page;
   if (page === "login") initLoginPage();
