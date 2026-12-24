@@ -9,8 +9,8 @@ import {
   signOut, reload
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
-  getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc,
-  query, orderBy, limit, serverTimestamp
+  getFirestore, collection, doc, getDoc, getDocs, addDoc,
+  query, orderBy, limit, serverTimestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -107,13 +107,30 @@ async function getProfile(uid) {
 }
 async function ensureProfile(user, role = "enthusiast") {
   if (!user || !user.emailVerified) return;
+
   const profileRef = doc(db, "profiles", user.uid);
-  const profileSnap = await getDoc(profileRef);
-  if (!profileSnap.exists()) {
-    const displayName = (user.displayName || (user.email || "Aviation member").split("@")[0]).slice(0, 60);
-    await setDoc(profileRef, { displayName, role, bio: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    profileCache.delete(user.uid);
-  }
+
+  await runTransaction(db, async (transaction) => {
+    const profileSnap = await transaction.get(profileRef);
+
+    // Create the profile only if it does not already exist.
+    if (profileSnap.exists()) return;
+
+    const displayName = (
+      user.displayName ||
+      (user.email || "Aviation member").split("@")[0]
+    ).slice(0, 60);
+
+    transaction.set(profileRef, {
+      displayName,
+      role,
+      bio: "",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  });
+
+  profileCache.delete(user.uid);
 }
 function initCategoryControls() {
   const select = $("category-filter");
