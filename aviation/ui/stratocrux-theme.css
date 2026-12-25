@@ -1,5 +1,5 @@
 /* StratoCrux shared visual refresh / Aviation + The Hangar */
-:root{color-scheme:light;--navy:#F6F9FC;--navy2:#FFFFFF;--blue:#EAF3F9;--cyan:#3D83B5;--ice:#19334C;--muted:#61798C;--orange:#BF8B55;--line:rgba(19,49,75,.13);--paper:#F1F6F9;--mono:"DM Mono",monospace;--sans:"Manrope",Arial,sans-serif;--bg:#F6F9FC;--panel:#FFFFFF;--panel2:#EDF4F9;--ink:#19334C;--ui-shadow:0 12px 32px rgba(24,58,84,.07)}
+:root{color-scheme:light;--navy:#F6F9FC;--navy2:#FFFFFF;--blue:#EAF3F9;--cyan:#286D9B;--ice:#19334C;--muted:#506779;--orange:#865A2D;--line:rgba(19,49,75,.17);--paper:#F1F6F9;--mono:"DM Mono",monospace;--sans:"Manrope",Arial,sans-serif;--bg:#F6F9FC;--panel:#FFFFFF;--panel2:#EDF4F9;--ink:#19334C;--ui-shadow:0 12px 32px rgba(24,58,84,.07)}
 html[data-theme="dark"]{color-scheme:dark;--navy:#0B1D33;--navy2:#112943;--blue:#18334F;--cyan:#79BDE2;--ice:#EDF4F9;--muted:#A2B6C7;--orange:#D6A46B;--line:rgba(205,226,239,.14);--paper:#102944;--bg:#0B1D33;--panel:#112943;--panel2:#162F49;--ink:#EDF4F9;--ui-shadow:0 16px 38px rgba(0,0,0,.23)}
 html,body{background:var(--navy)!important;color:var(--ice)!important}body{font-family:var(--sans)!important;line-height:1.7}a{transition:color .18s ease,border-color .18s ease,background .18s ease}
 .topbar,.site-header,.lab-header{height:74px!important;position:sticky!important;top:0;z-index:30;background:color-mix(in srgb,var(--navy2) 92%,transparent)!important;border-bottom:1px solid var(--line)!important;box-shadow:0 4px 18px rgba(20,50,75,.04);backdrop-filter:blur(16px)}.topbar{padding:0 5.5vw!important}.site-header{padding:0 max(24px,calc((100vw - 1200px)/2))!important}
@@ -19,3 +19,40 @@ html[data-theme="dark"] .closing{background:linear-gradient(125deg,#153653,#0B1D
 .hangar-promo{display:flex;align-items:center;justify-content:space-between;gap:40px;margin-top:42px;margin-bottom:78px;padding:38px 42px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,var(--panel),var(--panel2));box-shadow:var(--ui-shadow)}
 .hangar-promo-copy{max-width:690px}.hangar-promo h2{font-size:clamp(30px,4vw,46px)!important;line-height:1.08!important;margin:10px 0 12px!important}.hangar-promo-copy>p:not(.eyebrow){max-width:610px;color:var(--muted);font-size:15px;margin:0 0 22px}.hangar-promo-aside{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:180px;min-height:150px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--muted);font:600 10px var(--sans);letter-spacing:.08em}.hangar-promo-mark{display:grid;place-items:center;width:76px;height:76px;border:1px solid color-mix(in srgb,var(--cyan) 45%,var(--line));border-radius:50%;color:var(--cyan);font:750 23px var(--sans);letter-spacing:-.05em}
 @media(max-width:700px){.hangar-promo{align-items:flex-start;flex-direction:column;margin-top:26px;margin-bottom:54px;padding:25px}.hangar-promo-aside{width:100%;min-height:110px;flex-direction:row}.hangar-promo-mark{width:58px;height:58px}}
+
+
+/* 2026 layout refinement: full-bleed aviation hero and open, unboxed flight illustration */
+.aviation-home .topbar{padding-inline:max(28px,calc((100vw - 1240px)/2))!important}
+.aviation-home .wrap:not(.hero){width:min(1240px,calc(100% - 64px));max-width:1240px}
+.aviation-home .hero.wrap{width:100%;max-width:none;margin:0;padding-left:max(32px,calc((100vw - 1240px)/2));padding-right:max(32px,calc((100vw - 1240px)/2));}
+.aviation-home .hero{min-height:610px!important;padding-top:72px!important;padding-bottom:76px!important;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(42px,6vw,92px)!important;}
+.aviation-home .hero>div:first-child{max-width:650px}
+.aviation-home .visual{height:410px;min-width:0;width:100%;}
+.aviation-home .diagram{width:min(610px,100%);height:auto;min-height:250px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+.aviation-home .diagram-top{display:none!important}
+.aviation-home .diagram svg{display:block;width:100%;height:auto!important;max-height:330px;margin:0!important;overflow:visible;filter:drop-shadow(0 16px 24px rgba(25,55,78,.12));}
+.aviation-home .float{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important;color:var(--muted)!important;font:600 10px var(--sans)!important;letter-spacing:.08em!important;}
+.aviation-home .float.a{top:8%;right:3%}
+.aviation-home .float.b{bottom:10%;left:3%}
+.aviation-home .hero-foot{bottom:20px}
+.aviation-home .statement .wrap,.aviation-home .section.wrap,.aviation-home .featured .wrap,.aviation-home .hangar-promo.wrap,.aviation-home .about .wrap,.aviation-home .closing.wrap{width:min(1240px,calc(100% - 64px));max-width:1240px}
+.aviation-home .section-head p,.aviation-home .copy,.aviation-home .topic p,.aviation-home .feature-card p,.aviation-home .hangar-promo-copy>p:not(.eyebrow){color:var(--muted)!important}
+.aviation-home .topic{border-color:var(--line)!important}
+.aviation-home .hangar-promo-aside{color:var(--muted)!important}
+.aviation-home footer{padding-inline:max(28px,calc((100vw - 1240px)/2))!important}
+@media(max-width:820px){
+  .aviation-home .wrap:not(.hero),.aviation-home .statement .wrap,.aviation-home .section.wrap,.aviation-home .featured .wrap,.aviation-home .hangar-promo.wrap,.aviation-home .about .wrap,.aviation-home .closing.wrap{width:calc(100% - 48px)}
+  .aviation-home .hero.wrap{padding-left:24px;padding-right:24px}
+  .aviation-home .hero{grid-template-columns:1fr;gap:12px!important;min-height:0!important;padding-top:62px!important;padding-bottom:68px!important}
+  .aviation-home .visual{height:330px;order:2}
+  .aviation-home .diagram{width:min(560px,100%);min-height:0}
+  .aviation-home .diagram svg{max-height:270px}
+  .aviation-home .float.a{top:1%;right:2%}
+  .aviation-home .float.b{bottom:1%;left:2%}
+}
+@media(max-width:420px){
+  .aviation-home .hero.wrap{padding-left:18px;padding-right:18px}
+  .aviation-home .wrap:not(.hero),.aviation-home .statement .wrap,.aviation-home .section.wrap,.aviation-home .featured .wrap,.aviation-home .hangar-promo.wrap,.aviation-home .about .wrap,.aviation-home .closing.wrap{width:calc(100% - 36px)}
+  .aviation-home .visual{height:285px}
+  .aviation-home .diagram svg{max-height:235px}
+}
