@@ -79,17 +79,23 @@ function safeNext() {
 }
 function loginUrl(next = location.href) { return `login.html?next=${encodeURIComponent(next)}`; }
 function renderAuthNav(user) {
-  const link = $("auth-nav"); if (!link) return;
+  const link = $("auth-nav");
+  const profileLink = $("profile-nav");
+  if (profileLink) {
+    show(profileLink, Boolean(user));
+    profileLink.href = "my-profile.html";
+  }
+  if (!link) return;
   if (user) {
     link.textContent = "SIGN OUT"; link.href = "#signout";
     link.onclick = async event => { event.preventDefault(); try { await signOut(auth); location.href = "index.html"; } catch (error) { toast(friendlyError(error), "error"); } };
   } else { link.textContent = "SIGN IN"; link.href = loginUrl(location.href); link.onclick = null; }
 }
 function showSetupWarning(message) {
-  for (const id of ["feed-status", "conversation-status", "composer-gate", "auth-status", "members-status", "member-status"]) {
+  for (const id of ["feed-status", "conversation-status", "composer-gate", "auth-status", "members-status", "member-status", "my-profile-status"]) {
     const el = $(id); if (el) { el.textContent = message; show(el, true); }
   }
-  for (const id of ["conversation-list", "conversation-form", "conversation-content", "replies-section", "auth-form", "google-auth-wrap", "members-list", "member-profile"]) show($(id), false);
+  for (const id of ["conversation-list", "conversation-form", "conversation-content", "replies-section", "auth-form", "google-auth-wrap", "members-list", "member-profile", "my-profile-panel", "my-profile-gate"]) show($(id), false);
 }
 async function getProfile(uid) {
   if (!uid) return { displayName: "Community member", role: "other", bio: "" };
@@ -187,6 +193,16 @@ async function renderFeed() {
 }
 function initFeedPage() {
   categoryOptions($("category-filter"));
+  const openComposer = () => {
+    show($("inline-composer-panel"), true);
+    showComposerGate(currentUser);
+    $("inline-composer-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => $("conversation-title")?.focus(), 250);
+  };
+  document.querySelectorAll("[data-open-inline-composer]").forEach(button => button.addEventListener("click", openComposer));
+  $("inline-composer-close")?.addEventListener("click", () => show($("inline-composer-panel"), false));
+  $("conversation-type")?.addEventListener("change", updateComposerType);
+  $("conversation-form")?.addEventListener("submit", handleConversationSubmit);
   $("search-input")?.addEventListener("input", renderFeed);
   $("category-filter")?.addEventListener("change", renderFeed);
   $("type-filter")?.addEventListener("change", renderFeed);
@@ -196,6 +212,7 @@ function initFeedPage() {
     if (select) select.value = select.value === button.dataset.category ? "all" : button.dataset.category;
     renderFeed(); $("conversation-board")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }));
+  if (location.hash === "#inline-composer-panel") openComposer();
   loadFeed();
 }
 
@@ -218,7 +235,9 @@ function showComposerGate(user) {
   const gate = $("composer-gate"), form = $("conversation-form"); if (!gate || !form) return;
   show(form, false); show(gate, true);
   if (!user) {
-    gate.innerHTML = `<h3>Join the conversation</h3><p>Browse The Hangar freely. Sign in with Google or email to start a conversation and contribute to the community.</p><a class="button" href="${escapeHTML(loginUrl(location.href))}">SIGN IN / CREATE ACCOUNT ↗</a>`;
+    const returnUrl = new URL(location.href);
+    if (document.body.dataset.page === "feed") returnUrl.hash = "inline-composer-panel";
+    gate.innerHTML = `<h3>Join the conversation</h3><p>Browse The Hangar freely. Sign in with Google or email to start a conversation and contribute to the community.</p><a class="button" href="${escapeHTML(loginUrl(returnUrl.href))}">SIGN IN / CREATE ACCOUNT ↗</a>`;
   } else if (!user.emailVerified) {
     gate.innerHTML = `<h3>Verify your email to contribute</h3><p>We ask members to verify their email address before publishing. Check your inbox or resend the verification link below.</p><button class="button" id="resend-composer-verification" type="button">RESEND VERIFICATION</button><span class="inline-status" id="composer-gate-status"></span>`;
     $("resend-composer-verification")?.addEventListener("click", async () => {
@@ -262,7 +281,21 @@ async function handleConversationSubmit(event) {
     } else {
       reference = await addDoc(collection(db, "questions"), payload);
     }
-    location.href = `conversation.html?id=${encodeURIComponent(reference.id)}`;
+    if (document.body.dataset.page === "feed") {
+      const form = $("conversation-form");
+      form?.reset();
+      if ($("publish-conversation")) $("publish-conversation").disabled = false;
+      updateComposerType();
+      show($("inline-composer-panel"), false);
+      activeFeedFilter = "latest";
+      if ($("search-input")) $("search-input").value = "";
+      if ($("category-filter")) $("category-filter").value = "all";
+      if ($("type-filter")) $("type-filter").value = "all";
+      await loadFeed();
+      toast("Your conversation has been published.", "success");
+    } else {
+      location.href = `conversation.html?id=${encodeURIComponent(reference.id)}`;
+    }
   } catch (error) {
     setStatus("composer-status", friendlyError(error), "error"); if (button) button.disabled = false;
   }
@@ -530,6 +563,79 @@ async function loadMember() {
   } catch (error) { setStatus("member-status", friendlyError(error), "error"); }
 }
 
+// --------------------------- SIGNED-IN MEMBER PROFILE ---------------------------
+async function loadMyProfile() {
+  const status = $("my-profile-status"), gate = $("my-profile-gate"), panel = $("my-profile-panel");
+  if (!gate || !panel) return;
+  show(panel, false); show(gate, false);
+  if (!currentUser) {
+    show(gate, true);
+    gate.innerHTML = `<h3>Sign in to manage your profile</h3><p>Your StratoCrux profile lets other aviation community members recognise your interests and contributions. Sign in to view and edit your details.</p><a class="button" href="${escapeHTML(loginUrl(location.href))}">SIGN IN / CREATE ACCOUNT ↗</a>`;
+    setStatus("my-profile-status", "Sign in to view your profile.");
+    return;
+  }
+  if (!currentUser.emailVerified) {
+    show(gate, true);
+    gate.innerHTML = `<h3>Verify your email to manage your profile</h3><p>Please verify your email address before editing your public community details.</p><button class="button" id="resend-my-profile-verification" type="button">RESEND VERIFICATION</button><span class="inline-status" id="my-profile-gate-status"></span>`;
+    $("resend-my-profile-verification")?.addEventListener("click", async () => {
+      try { await sendEmailVerification(currentUser); setStatus("my-profile-gate-status", "Verification email sent.", "success"); }
+      catch (error) { setStatus("my-profile-gate-status", friendlyError(error), "error"); }
+    });
+    setStatus("my-profile-status", "Email verification required.");
+    return;
+  }
+  try {
+    await ensureProfile(currentUser);
+    const snapshot = await getDoc(doc(db, "profiles", currentUser.uid));
+    if (!snapshot.exists()) throw new Error("Your profile could not be loaded. Please sign out and back in.");
+    const data = snapshot.data();
+    panel.innerHTML = `
+      <div class="my-profile-overview">
+        <div class="profile-hero"><span class="avatar">${escapeHTML(initials(data.displayName || "Member"))}</span><div><p class="eyebrow">YOUR PUBLIC PROFILE</p><h2>${escapeHTML(data.displayName || "Community member")}</h2><div class="profile-role">SELF-DESCRIBED · ${escapeHTML(roleLabel(data.role).toUpperCase())}</div></div></div>
+        <p class="profile-bio">${escapeHTML(data.bio || "Add a short introduction so other members can learn a little about you.")}</p>
+        <div class="profile-meta">MEMBER SINCE ${dateLabel(data.createdAt)} · STRATOCRUX AVIATION</div>
+        <div class="profile-private-meta"><span>ACCOUNT EMAIL</span><strong>${escapeHTML(currentUser.email || "Not available")}</strong><small>This email is private and is not displayed on your public profile.</small></div>
+      </div>
+      <form id="my-profile-edit-form" class="profile-edit-form my-profile-edit-form">
+        <div class="profile-form-heading"><p class="eyebrow">PROFILE SETTINGS</p><h3>Edit your <em>details.</em></h3><p>These details appear on your public member profile. Your email address stays private.</p></div>
+        <label class="field-label" for="my-profile-display-name">Display name <span>2–60 characters</span></label>
+        <input id="my-profile-display-name" minlength="2" maxlength="60" required value="${escapeHTML(data.displayName || "")}">
+        <label class="field-label" for="my-profile-role">Your role <span>Self-described</span></label>
+        <select id="my-profile-role">${Object.entries(ROLE_LABELS).map(([value, label]) => `<option value="${value}" ${data.role === value ? "selected" : ""}>${escapeHTML(label)}</option>`).join("")}</select>
+        <label class="field-label" for="my-profile-bio">About you <span>Up to 280 characters</span></label>
+        <textarea id="my-profile-bio" maxlength="280" rows="4" placeholder="What are you learning, interested in or happy to discuss?">${escapeHTML(data.bio || "")}</textarea>
+        <div class="form-actions"><button class="button button-small" id="save-my-profile" type="submit">SAVE PROFILE ↗</button><span id="my-profile-edit-status" class="inline-status" role="status"></span></div>
+      </form>`;
+    show(panel, true);
+    setStatus("my-profile-status", "YOUR PROFILE IS UP TO DATE.", "success");
+    $("my-profile-edit-form")?.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser?.emailVerified) return toast("Verify your email before editing your profile.", "error");
+      const displayName = $("my-profile-display-name").value.trim();
+      const role = $("my-profile-role").value;
+      const bio = $("my-profile-bio").value.trim();
+      if (displayName.length < 2 || displayName.length > 60 || bio.length > 280 || !ROLE_LABELS[role]) {
+        return setStatus("my-profile-edit-status", "Check your display name, role and bio length.", "error");
+      }
+      const button = $("save-my-profile"); button.disabled = true;
+      setStatus("my-profile-edit-status", "Saving your changes…");
+      try {
+        await updateDoc(doc(db, "profiles", currentUser.uid), { displayName, role, bio, updatedAt: serverTimestamp() });
+        try { await updateProfile(currentUser, { displayName }); }
+        catch (authError) { console.warn("Auth display name did not update; public profile is saved.", authError); }
+        profileCache.delete(currentUser.uid);
+        toast("Your profile has been updated.", "success");
+        await loadMyProfile();
+      } catch (error) {
+        setStatus("my-profile-edit-status", friendlyError(error), "error");
+        if (button) button.disabled = false;
+      }
+    });
+  } catch (error) {
+    setStatus("my-profile-status", friendlyError(error), "error");
+  }
+}
+
 // --------------------------- AUTHENTICATION ---------------------------
 function showLoginMode(mode) {
   const signup = mode === "signup";
@@ -645,11 +751,13 @@ function init() {
       try { await ensureProfile(user); } catch (error) { console.warn("Profile setup skipped", error); }
     }
     if (page === "composer") showComposerGate(user);
+    if (page === "feed" && !$("inline-composer-panel")?.classList.contains("hidden")) showComposerGate(user);
     if (page === "conversation" && currentConversation) {
       await renderConversation(currentConversation);
       await loadReplies(currentConversation.id);
     }
     if (page === "member") await loadMember();
+    if (page === "my-profile") await loadMyProfile();
     if (page === "login" && user?.emailVerified) show($("verification-panel"), false);
   });
 }

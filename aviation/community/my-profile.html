@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="View and manage your StratoCrux Aviation community profile.">
+  <meta name="theme-color" content="#081827"><title>My Profile | The Hangar</title>
+  <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="community.css">
+</head>
+<body data-page="my-profile">
+  <header class="site-header">
+    <a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="index.html">THE HANGAR</a><a href="index.html#topics">TOPICS</a><a href="members.html">MEMBERS</a><a href="../how-aircraft-fly.html">KNOWLEDGE LIBRARY</a></nav>
+    <div class="header-actions"><a class="profile-nav hidden" id="profile-nav" href="my-profile.html">MY PROFILE</a><a class="sign-in-link" id="auth-nav" href="login.html">SIGN IN</a></div>
+  </header>
+  <main class="shell page-shell profile-page-shell">
+    <a class="back-link" href="index.html">← BACK TO THE HANGAR</a>
+    <div class="page-intro"><p class="eyebrow">THE HANGAR / YOUR ACCOUNT</p><h1>YOUR <em>PROFILE.</em></h1><p>Manage how other members see you and keep your community details up to date.</p></div>
+    <div id="my-profile-status" class="feed-status" role="status">Checking your account…</div>
+    <section id="my-profile-gate" class="auth-gate hidden"></section>
+    <section id="my-profile-panel" class="my-profile-panel hidden"></section>
+  </main>
+  <footer class="site-footer"><a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a><span>THE HANGAR · AN AVIATION KNOWLEDGE NETWORK</span><span>© 2026 STRATOCRUX</span></footer>
+  <script type="module" src="community.js"></script>
+</body>
+</html>

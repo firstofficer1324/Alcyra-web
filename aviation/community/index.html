@@ -22,8 +22,9 @@
       <a href="../how-aircraft-fly.html">KNOWLEDGE LIBRARY</a>
     </nav>
     <div class="header-actions">
+      <a class="profile-nav hidden" id="profile-nav" href="my-profile.html">MY PROFILE</a>
       <a class="sign-in-link" id="auth-nav" href="login.html?next=index.html">SIGN IN</a>
-      <a class="button button-small" href="ask.html">START A CONVERSATION <span>↗</span></a>
+      <button class="button button-small" type="button" data-open-inline-composer>START A CONVERSATION <span>↗</span></button>
     </div>
   </header>
 
@@ -35,7 +36,7 @@
         <p class="hero-lead">Where aviation minds meet. Explore questions, exchange ideas, share what you've learned and discover conversations from across aviation.</p>
         <div class="hero-actions">
           <a class="button" href="#conversation-board">EXPLORE CONVERSATIONS <span>↘</span></a>
-          <a class="quiet-link" href="ask.html">START A CONVERSATION ↗</a>
+          <button class="quiet-link quiet-button" type="button" data-open-inline-composer>START A CONVERSATION ↗</button>
         </div>
         <div class="hero-meta"><span>OPEN KNOWLEDGE</span><span>PEER LEARNING</span><span>AVIATION, TOGETHER</span></div>
       </div>
@@ -58,8 +59,42 @@
     <section class="board-section shell" id="conversation-board">
       <div class="section-heading board-heading">
         <div><p class="eyebrow">02 / THE CONVERSATION BOARD</p><h2>What's happening <em>in aviation.</em></h2></div>
-        <a class="button button-outline" href="ask.html">START A CONVERSATION <span>↗</span></a>
+        <button class="button button-outline" type="button" data-open-inline-composer>START A CONVERSATION <span>↗</span></button>
       </div>
+
+      <section class="inline-composer-panel hidden" id="inline-composer-panel" aria-labelledby="inline-composer-title">
+        <div class="inline-composer-heading">
+          <div><p class="eyebrow">ADD YOUR VOICE</p><h3 id="inline-composer-title">Start a <em>conversation.</em></h3><p>Ask a question, open a discussion, share a field note or create a poll. You can do it right here.</p></div>
+          <button class="subtle-button" id="inline-composer-close" type="button" aria-label="Close composer">CLOSE ✕</button>
+        </div>
+        <div id="composer-gate" class="auth-gate hidden"></div>
+        <form id="conversation-form" class="form-card hidden">
+          <label class="field-label" for="conversation-type">What would you like to create?</label>
+          <select id="conversation-type" required>
+            <option value="question">Question — I need an explanation or answer</option>
+            <option value="discussion">Discussion — I want to exchange ideas</option>
+            <option value="field-note">Field Note — I want to share something useful</option>
+            <option value="poll">Poll — I want to hear different perspectives</option>
+          </select>
+          <p class="field-note" id="type-description">Ask a clear question and share what you have already understood or tried.</p>
+          <label class="field-label" for="conversation-title">Title <span>12–140 characters</span></label>
+          <input id="conversation-title" maxlength="140" minlength="12" required placeholder="e.g. Why does lift decrease beyond the critical angle of attack?">
+          <label class="field-label" for="conversation-category">Primary topic</label>
+          <select id="conversation-category" required>
+            <option value="Principles of Flight">Principles of Flight</option><option value="Meteorology">Meteorology</option><option value="Air Navigation">Air Navigation</option><option value="Aircraft Systems">Aircraft Systems</option><option value="Flight Operations">Flight Operations</option><option value="Aviation Regulations">Aviation Regulations</option><option value="Aircraft Engineering">Aircraft Engineering</option><option value="Training & Learning">Training & Learning</option><option value="Other">Other</option>
+          </select>
+          <label class="field-label" for="conversation-body">Your post <span>30–5,000 characters</span></label>
+          <textarea id="conversation-body" rows="7" minlength="30" maxlength="5000" required placeholder="Add context, explain your thinking, share what you have tried or provide a useful explanation."></textarea>
+          <div id="poll-options-wrap" class="poll-options-wrap hidden">
+            <label class="field-label">Poll options <span>2–5 choices</span></label>
+            <input id="poll-option-1" maxlength="100" placeholder="Option 1"><input id="poll-option-2" maxlength="100" placeholder="Option 2"><input id="poll-option-3" maxlength="100" placeholder="Option 3 (optional)"><input id="poll-option-4" maxlength="100" placeholder="Option 4 (optional)"><input id="poll-option-5" maxlength="100" placeholder="Option 5 (optional)">
+          </div>
+          <label class="field-label" for="conversation-tags">Tags <span>Optional · comma-separated · up to 5</span></label>
+          <input id="conversation-tags" maxlength="140" placeholder="aerodynamics, lift, principles-of-flight">
+          <div class="form-guidance"><strong>Before you publish</strong><p>Be respectful, explain your reasoning and add trustworthy references where useful. Do not include personal data, confidential material or operationally sensitive information. Community discussions are educational, not approved operational or maintenance guidance.</p></div>
+          <div class="form-actions"><button class="button" type="submit" id="publish-conversation">PUBLISH CONVERSATION <span>↗</span></button><span id="composer-status" class="inline-status" role="status"></span></div>
+        </form>
+      </section>
 
       <div class="board-layout">
         <div class="board-main">
@@ -80,7 +115,7 @@
           </div>
           <div id="feed-status" class="feed-status" role="status">Loading conversations…</div>
           <div id="conversation-list" class="conversation-list" aria-live="polite"></div>
-          <div id="empty-state" class="empty-state hidden"><div class="empty-icon">✳</div><h3>No conversations found</h3><p>Try another search or topic, or start a new conversation.</p><a class="button button-small" href="ask.html">START THE FIRST CONVERSATION ↗</a></div>
+          <div id="empty-state" class="empty-state hidden"><div class="empty-icon">✳</div><h3>No conversations found</h3><p>Try another search or topic, or start a new conversation.</p><button class="button button-small" type="button" data-open-inline-composer>START THE FIRST CONVERSATION ↗</button></div>
           <div class="feed-footer"><span id="result-count">RECENT CONVERSATIONS</span><span>SHOWING THE LATEST 50 · SEARCH FILTERS THIS SET</span></div>
         </div>
 
@@ -104,7 +139,7 @@
             <p class="eyebrow">HAVE SOMETHING TO ADD?</p>
             <h3>Your perspective belongs <em>here.</em></h3>
             <p>Ask a question, start a discussion or share a useful explanation. Reading is open to everyone; verified members can contribute.</p>
-            <a class="button button-full" href="ask.html">START A CONVERSATION ↗</a>
+            <button class="button button-full" type="button" data-open-inline-composer>START A CONVERSATION ↗</button>
           </section>
           <section class="side-card standards-card">
             <p class="eyebrow">A NOTE ON TRUST</p>
