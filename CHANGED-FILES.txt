@@ -20,3 +20,5 @@ aviation/community/ask.html
 aviation/community/members.html
 aviation/community/index.html
 aviation/community/my-profile.html
+aviation/community/community.css
+aviation/ui/stratocrux-theme.css

@@ -1,12 +1,13 @@
 STRATOCRUX LAYOUT REFINEMENT
 
-This update refines the Parent, Aviation and Data division homepages.
+This update refines the Parent, Aviation and Data division homepages, and fixes The Hangar hero layout.
 
 - Standardised homepage content alignment to a shared 1240px desktop grid.
 - Changed the Parent, Aviation and Data hero sections to full-bleed backgrounds while keeping the content aligned to the shared grid.
 - Removed the heavy border/background panel around the Aviation wing-and-airflow illustration. Its labels are now unboxed captions.
 - Simplified the Data hero by removing the extra floating tags around the dashboard visual.
 - Improved light-theme text and accent contrast for the Parent, Aviation, Data and SQL pages. Dark-theme palettes are retained.
-- Kept The Hangar, Firebase/community files, SQL lessons, Practice Lab, SQL Lab app/worker and datasets in place.
+- Changed The Hangar hero to a full-width section background with a centered inner content grid. The previous width-limited shell no longer carries the background, so there are no vertical panel edges at the sides.
+- Preserved The Hangar, Firebase/community files, SQL lessons, Practice Lab, SQL Lab app/worker and datasets.
 
-The layout changes are scoped to the three division homepages so community, lesson and lab page structure is not reworked.
+The Hangar change is limited to the feed page hero structure and its responsive layout; community functionality and data flows are unchanged.
