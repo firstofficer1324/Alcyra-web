@@ -62,40 +62,6 @@
         <button class="button button-outline" type="button" data-open-inline-composer>START A CONVERSATION <span>↗</span></button>
       </div>
 
-      <section class="inline-composer-panel hidden" id="inline-composer-panel" aria-labelledby="inline-composer-title">
-        <div class="inline-composer-heading">
-          <div><p class="eyebrow">ADD YOUR VOICE</p><h3 id="inline-composer-title">Start a <em>conversation.</em></h3><p>Ask a question, open a discussion, share a field note or create a poll. You can do it right here.</p></div>
-          <button class="subtle-button" id="inline-composer-close" type="button" aria-label="Close composer">CLOSE ✕</button>
-        </div>
-        <div id="composer-gate" class="auth-gate hidden"></div>
-        <form id="conversation-form" class="form-card hidden">
-          <label class="field-label" for="conversation-type">What would you like to create?</label>
-          <select id="conversation-type" required>
-            <option value="question">Question — I need an explanation or answer</option>
-            <option value="discussion">Discussion — I want to exchange ideas</option>
-            <option value="field-note">Field Note — I want to share something useful</option>
-            <option value="poll">Poll — I want to hear different perspectives</option>
-          </select>
-          <p class="field-note" id="type-description">Ask a clear question and share what you have already understood or tried.</p>
-          <label class="field-label" for="conversation-title">Title <span>12–140 characters</span></label>
-          <input id="conversation-title" maxlength="140" minlength="12" required placeholder="e.g. Why does lift decrease beyond the critical angle of attack?">
-          <label class="field-label" for="conversation-category">Primary topic</label>
-          <select id="conversation-category" required>
-            <option value="Principles of Flight">Principles of Flight</option><option value="Meteorology">Meteorology</option><option value="Air Navigation">Air Navigation</option><option value="Aircraft Systems">Aircraft Systems</option><option value="Flight Operations">Flight Operations</option><option value="Aviation Regulations">Aviation Regulations</option><option value="Aircraft Engineering">Aircraft Engineering</option><option value="Training & Learning">Training & Learning</option><option value="Other">Other</option>
-          </select>
-          <label class="field-label" for="conversation-body">Your post <span>30–5,000 characters</span></label>
-          <textarea id="conversation-body" rows="7" minlength="30" maxlength="5000" required placeholder="Add context, explain your thinking, share what you have tried or provide a useful explanation."></textarea>
-          <div id="poll-options-wrap" class="poll-options-wrap hidden">
-            <label class="field-label">Poll options <span>2–5 choices</span></label>
-            <input id="poll-option-1" maxlength="100" placeholder="Option 1"><input id="poll-option-2" maxlength="100" placeholder="Option 2"><input id="poll-option-3" maxlength="100" placeholder="Option 3 (optional)"><input id="poll-option-4" maxlength="100" placeholder="Option 4 (optional)"><input id="poll-option-5" maxlength="100" placeholder="Option 5 (optional)">
-          </div>
-          <label class="field-label" for="conversation-tags">Tags <span>Optional · comma-separated · up to 5</span></label>
-          <input id="conversation-tags" maxlength="140" placeholder="aerodynamics, lift, principles-of-flight">
-          <div class="form-guidance"><strong>Before you publish</strong><p>Be respectful, explain your reasoning and add trustworthy references where useful. Do not include personal data, confidential material or operationally sensitive information. Community discussions are educational, not approved operational or maintenance guidance.</p></div>
-          <div class="form-actions"><button class="button" type="submit" id="publish-conversation">PUBLISH CONVERSATION <span>↗</span></button><span id="composer-status" class="inline-status" role="status"></span></div>
-        </form>
-      </section>
-
       <div class="board-layout">
         <div class="board-main">
           <div class="board-toolbar">
@@ -117,6 +83,60 @@
           <div id="conversation-list" class="conversation-list" aria-live="polite"></div>
           <div id="empty-state" class="empty-state hidden"><div class="empty-icon">✳</div><h3>No conversations found</h3><p>Try another search or topic, or start a new conversation.</p><button class="button button-small" type="button" data-open-inline-composer>START THE FIRST CONVERSATION ↗</button></div>
           <div class="feed-footer"><span id="result-count">RECENT CONVERSATIONS</span><span>SHOWING THE LATEST 50 · SEARCH FILTERS THIS SET</span></div>
+
+          <section class="feed-composer" id="inline-composer-panel" aria-label="Start a conversation">
+            <div class="feed-composer-heading">
+              <div><p class="eyebrow">YOUR TURN</p><h3>Add to <em>the conversation.</em></h3></div>
+              <span class="composer-prompt">Share a question, idea or useful observation.</span>
+            </div>
+            <div id="composer-gate" class="auth-gate compact-auth-gate hidden"></div>
+            <form id="conversation-form" class="feed-composer-form hidden">
+              <div class="feed-composer-selects">
+                <label class="visually-hidden" for="conversation-type">Conversation type</label>
+                <select id="conversation-type" class="feed-composer-select" required>
+                  <option value="question">Question</option>
+                  <option value="discussion">Discussion</option>
+                  <option value="field-note">Field Note</option>
+                  <option value="poll">Poll</option>
+                </select>
+                <label class="visually-hidden" for="conversation-category">Primary topic</label>
+                <select id="conversation-category" class="feed-composer-select" required>
+                  <option value="Principles of Flight">Principles of Flight</option>
+                  <option value="Meteorology">Meteorology</option>
+                  <option value="Air Navigation">Air Navigation</option>
+                  <option value="Aircraft Systems">Aircraft Systems</option>
+                  <option value="Flight Operations">Flight Operations</option>
+                  <option value="Aviation Regulations">Aviation Regulations</option>
+                  <option value="Aircraft Engineering">Aircraft Engineering</option>
+                  <option value="Training & Learning">Training & Learning</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <label class="visually-hidden" for="conversation-title">Conversation title</label>
+              <input id="conversation-title" class="feed-composer-title" maxlength="140" minlength="12" required placeholder="Give your conversation a clear title…">
+              <label class="visually-hidden" for="conversation-body">Your post</label>
+              <textarea id="conversation-body" class="feed-composer-body" rows="3" minlength="30" maxlength="5000" required placeholder="What would you like to ask or share? Add a little context so the community can join in."></textarea>
+              <div id="poll-options-wrap" class="compact-poll-options hidden">
+                <div class="compact-poll-heading"><strong>Poll choices</strong><span>At least 2 · up to 5</span></div>
+                <div class="compact-poll-grid">
+                  <input id="poll-option-1" maxlength="100" placeholder="Option 1">
+                  <input id="poll-option-2" maxlength="100" placeholder="Option 2">
+                  <input id="poll-option-3" maxlength="100" placeholder="Option 3 (optional)">
+                  <input id="poll-option-4" maxlength="100" placeholder="Option 4 (optional)">
+                  <input id="poll-option-5" maxlength="100" placeholder="Option 5 (optional)">
+                </div>
+              </div>
+              <div class="feed-composer-bottom">
+                <label class="visually-hidden" for="conversation-tags">Optional tags, comma separated</label>
+                <input id="conversation-tags" class="feed-composer-tags" maxlength="140" placeholder="Add tags (optional, comma-separated)">
+                <div class="feed-composer-publish">
+                  <span id="composer-status" class="inline-status" role="status"></span>
+                  <button class="button button-small" type="submit" id="publish-conversation">POST CONVERSATION <span>↗</span></button>
+                </div>
+              </div>
+              <p class="feed-composer-note">Be respectful. Avoid personal data, confidential material and operationally sensitive information.</p>
+            </form>
+          </section>
         </div>
 
         <aside class="board-sidebar">

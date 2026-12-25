@@ -194,13 +194,14 @@ async function renderFeed() {
 function initFeedPage() {
   categoryOptions($("category-filter"));
   const openComposer = () => {
-    show($("inline-composer-panel"), true);
     showComposerGate(currentUser);
-    $("inline-composer-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.setTimeout(() => $("conversation-title")?.focus(), 250);
+    $("inline-composer-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => {
+      const target = currentUser?.emailVerified ? $("conversation-title") : $("composer-gate")?.querySelector("a, button");
+      target?.focus();
+    }, 250);
   };
   document.querySelectorAll("[data-open-inline-composer]").forEach(button => button.addEventListener("click", openComposer));
-  $("inline-composer-close")?.addEventListener("click", () => show($("inline-composer-panel"), false));
   $("conversation-type")?.addEventListener("change", updateComposerType);
   $("conversation-form")?.addEventListener("submit", handleConversationSubmit);
   $("search-input")?.addEventListener("input", renderFeed);
@@ -212,6 +213,7 @@ function initFeedPage() {
     if (select) select.value = select.value === button.dataset.category ? "all" : button.dataset.category;
     renderFeed(); $("conversation-board")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }));
+  showComposerGate(currentUser);
   if (location.hash === "#inline-composer-panel") openComposer();
   loadFeed();
 }
@@ -286,7 +288,7 @@ async function handleConversationSubmit(event) {
       form?.reset();
       if ($("publish-conversation")) $("publish-conversation").disabled = false;
       updateComposerType();
-      show($("inline-composer-panel"), false);
+      setStatus("composer-status", "Published. Your conversation is now in the feed.", "success");
       activeFeedFilter = "latest";
       if ($("search-input")) $("search-input").value = "";
       if ($("category-filter")) $("category-filter").value = "all";
@@ -751,7 +753,7 @@ function init() {
       try { await ensureProfile(user); } catch (error) { console.warn("Profile setup skipped", error); }
     }
     if (page === "composer") showComposerGate(user);
-    if (page === "feed" && !$("inline-composer-panel")?.classList.contains("hidden")) showComposerGate(user);
+    if (page === "feed") showComposerGate(user);
     if (page === "conversation" && currentConversation) {
       await renderConversation(currentConversation);
       await loadReplies(currentConversation.id);
