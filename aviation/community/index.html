@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ask aviation questions, share explanations and learn with students, pilots, instructors and aviation professionals at StratoCrux Aviation Community.">
-  <meta name="theme-color" content="#081426">
-  <title>Community | StratoCrux Aviation</title>
+  <meta name="description" content="The Hangar by StratoCrux Aviation: browse aviation conversations, ask questions, exchange knowledge and learn together.">
+  <meta name="theme-color" content="#081827">
+  <title>The Hangar | StratoCrux Aviation</title>
   <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,46 +14,117 @@
 </head>
 <body data-page="feed">
   <header class="site-header">
-    <a class="brand" href="../index.html" aria-label="StratoCrux Aviation home"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
-    <nav class="main-nav"><a href="../index.html">AVIATION HOME</a><a class="active" href="index.html">COMMUNITY</a><a href="../how-aircraft-fly.html">LEARN</a></nav>
-    <div class="header-actions"><a class="button button-small" href="ask.html">ASK A QUESTION <span>↗</span></a><a class="sign-in-link" id="auth-nav" href="login.html?next=index.html">SIGN IN</a></div>
+    <a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="active" href="index.html">THE HANGAR</a>
+      <a href="#topics">TOPICS</a>
+      <a href="members.html">MEMBERS</a>
+      <a href="../how-aircraft-fly.html">KNOWLEDGE LIBRARY</a>
+    </nav>
+    <div class="header-actions">
+      <a class="sign-in-link" id="auth-nav" href="login.html?next=index.html">SIGN IN</a>
+      <a class="button button-small" href="ask.html">START A CONVERSATION <span>↗</span></a>
+    </div>
   </header>
+
   <main>
-    <section class="community-hero shell">
+    <section class="hangar-hero shell">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse"></span> THE STRATOCRUX AVIATION COMMUNITY</p>
-        <h1>AVIATION IS BETTER<br>WHEN KNOWLEDGE<br><em>IS SHARED.</em></h1>
-        <p class="hero-lead">A place to ask the questions, share what you've learned and hear different perspectives from people across aviation.</p>
-        <div class="hero-actions"><a class="button" href="ask.html">ASK THE COMMUNITY <span>↗</span></a><a class="text-link" href="#discussions">BROWSE DISCUSSIONS ↓</a></div>
-        <div class="hero-meta"><span>STUDENTS / PILOTS / ENGINEERS / INSTRUCTORS</span><span>LEARN TOGETHER</span></div>
+        <p class="eyebrow"><span class="pulse"></span> STRATOCRUX AVIATION / THE KNOWLEDGE NETWORK</p>
+        <h1>THE <em>HANGAR.</em></h1>
+        <p class="hero-lead">Where aviation minds meet. Explore questions, exchange ideas, share what you've learned and discover conversations from across aviation.</p>
+        <div class="hero-actions">
+          <a class="button" href="#conversation-board">EXPLORE CONVERSATIONS <span>↘</span></a>
+          <a class="quiet-link" href="ask.html">START A CONVERSATION ↗</a>
+        </div>
+        <div class="hero-meta"><span>OPEN KNOWLEDGE</span><span>PEER LEARNING</span><span>AVIATION, TOGETHER</span></div>
       </div>
       <div class="hero-graphic" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="graphic-core"><span>SC</span><small>KNOWLEDGE<br>IN MOTION</small></div>
-        <span class="graphic-label label-top">ASK / 01</span><span class="graphic-label label-right">SHARE / 02</span><span class="graphic-label label-bottom">LEARN / 03</span>
+        <div class="graphic-core"><span>SC</span><small>THE HANGAR</small></div>
+        <span class="graphic-label label-one">ASK / SHARE</span>
+        <span class="graphic-label label-two">LEARN / CONTRIBUTE</span>
+      </div>
+      <div class="hero-bottomline"><span>01 — A COMMUNITY BUILT AROUND KNOWLEDGE</span><span>READ OPENLY · CONTRIBUTE THOUGHTFULLY</span></div>
+    </section>
+
+    <section class="welcome-strip">
+      <div class="shell welcome-inner">
+        <div><p class="eyebrow">A PLACE FOR EVERY AVIATION PERSPECTIVE</p><h2>One subject. Many perspectives. <em>Better understanding.</em></h2></div>
+        <p>Browse without an account. Join in when you have a question, an explanation or an experience worth sharing.</p>
       </div>
     </section>
 
-    <section class="feed-section shell" id="discussions">
-      <div class="section-heading">
-        <div><p class="eyebrow">01 / THE KNOWLEDGE EXCHANGE</p><h2>JOIN THE <em>DISCUSSION.</em></h2></div>
-        <a class="button button-outline" href="ask.html">POST A QUESTION <span>↗</span></a>
+    <section class="board-section shell" id="conversation-board">
+      <div class="section-heading board-heading">
+        <div><p class="eyebrow">02 / THE CONVERSATION BOARD</p><h2>What's happening <em>in aviation.</em></h2></div>
+        <a class="button button-outline" href="ask.html">START A CONVERSATION <span>↗</span></a>
       </div>
-      <div class="feed-tools">
-        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search questions, topics or keywords" autocomplete="off"></label>
-        <select id="category-filter" aria-label="Filter by topic"><option value="all">All topics</option></select>
+
+      <div class="board-layout">
+        <div class="board-main">
+          <div class="board-toolbar">
+            <div class="feed-tabs" role="tablist" aria-label="Filter conversations">
+              <button class="feed-tab active" type="button" data-filter="latest">LATEST</button>
+              <button class="feed-tab" type="button" data-filter="trending">TRENDING</button>
+              <button class="feed-tab" type="button" data-filter="unanswered">UNANSWERED</button>
+              <button class="feed-tab" type="button" data-filter="resolved">RESOLVED</button>
+            </div>
+            <div class="feed-tools">
+              <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search conversations, tags or ideas…" aria-label="Search conversations"></label>
+              <select id="category-filter" aria-label="Filter by topic"><option value="all">All topics</option></select>
+              <select id="type-filter" aria-label="Filter by conversation type">
+                <option value="all">All formats</option><option value="question">Questions</option><option value="discussion">Discussions</option><option value="field-note">Field Notes</option><option value="poll">Polls</option>
+              </select>
+            </div>
+          </div>
+          <div id="feed-status" class="feed-status" role="status">Loading conversations…</div>
+          <div id="conversation-list" class="conversation-list" aria-live="polite"></div>
+          <div id="empty-state" class="empty-state hidden"><div class="empty-icon">✳</div><h3>No conversations found</h3><p>Try another search or topic, or start a new conversation.</p><a class="button button-small" href="ask.html">START THE FIRST CONVERSATION ↗</a></div>
+          <div class="feed-footer"><span id="result-count">RECENT CONVERSATIONS</span><span>SHOWING THE LATEST 50 · SEARCH FILTERS THIS SET</span></div>
+        </div>
+
+        <aside class="board-sidebar">
+          <section class="side-card" id="topics">
+            <p class="eyebrow">EXPLORE BY SUBJECT</p>
+            <h3>Find your <em>topic.</em></h3>
+            <div class="topic-list" id="topic-chips">
+              <button type="button" class="topic-link" data-category="Principles of Flight"><span>↗</span> Principles of Flight</button>
+              <button type="button" class="topic-link" data-category="Meteorology"><span>↗</span> Meteorology</button>
+              <button type="button" class="topic-link" data-category="Air Navigation"><span>↗</span> Air Navigation</button>
+              <button type="button" class="topic-link" data-category="Aircraft Systems"><span>↗</span> Aircraft Systems</button>
+              <button type="button" class="topic-link" data-category="Flight Operations"><span>↗</span> Flight Operations</button>
+              <button type="button" class="topic-link" data-category="Aviation Regulations"><span>↗</span> Aviation Regulations</button>
+              <button type="button" class="topic-link" data-category="Aircraft Engineering"><span>↗</span> Aircraft Engineering</button>
+              <button type="button" class="topic-link" data-category="Training & Learning"><span>↗</span> Training & Learning</button>
+              <button type="button" class="topic-link" data-category="Other"><span>↗</span> Other</button>
+            </div>
+          </section>
+          <section class="side-card join-card">
+            <p class="eyebrow">HAVE SOMETHING TO ADD?</p>
+            <h3>Your perspective belongs <em>here.</em></h3>
+            <p>Ask a question, start a discussion or share a useful explanation. Reading is open to everyone; verified members can contribute.</p>
+            <a class="button button-full" href="ask.html">START A CONVERSATION ↗</a>
+          </section>
+          <section class="side-card standards-card">
+            <p class="eyebrow">A NOTE ON TRUST</p>
+            <h3>Knowledge with <em>context.</em></h3>
+            <p>Member roles are self-described unless explicitly marked as verified. Community discussions are educational and do not replace approved operational, maintenance or regulatory documentation.</p>
+            <a href="../how-aircraft-fly.html" class="quiet-link">VISIT THE KNOWLEDGE LIBRARY ↗</a>
+          </section>
+        </aside>
       </div>
-      <div class="topic-chips" id="topic-chips" aria-label="Filter discussions by topic"></div>
-      <div class="feed-status" id="feed-status" role="status">Loading community discussions…</div>
-      <div class="question-list" id="question-list"></div>
-      <div class="empty-state hidden" id="empty-state"><div class="empty-icon">✳</div><h3>No discussions found</h3><p>Try another search or start a new conversation.</p><a class="text-link" href="ask.html">ASK THE FIRST QUESTION ↗</a></div>
-      <div class="feed-footer"><span id="result-count">RECENT COMMUNITY QUESTIONS</span><span>Be curious. Be constructive. Be respectful.</span></div>
     </section>
+
     <section class="community-note">
-      <div class="shell note-inner"><div><p class="eyebrow">A COMMUNITY BUILT ON SHARED KNOWLEDGE</p><h2>YOU DON'T HAVE TO<br>KNOW <em>EVERYTHING.</em></h2></div><div class="note-copy"><p>Ask what you don't know. Explain what you do. A useful answer can come from a student who has just understood a difficult concept, an engineer who works with a system every day, or an instructor with years of experience.</p><p class="note-small">Professional roles are self-described unless explicitly marked as verified. Community discussions are educational and do not replace approved operational, maintenance or regulatory documentation.</p><a class="text-link" href="../index.html">BACK TO STRATOCRUX AVIATION ↗</a></div></div>
+      <div class="shell note-inner">
+        <div><p class="eyebrow">03 / HOW THE HANGAR WORKS</p><h2>Share what you know.<br><em>Stay curious.</em></h2></div>
+        <div class="note-copy"><p>Good conversations make knowledge easier to find. Ask clearly, explain your reasoning, add references where useful and treat every member with respect.</p><p class="note-small">Do not share personal data, confidential material or operationally sensitive information. Always use current approved documentation for real-world aviation decisions.</p></div>
+      </div>
     </section>
   </main>
-  <footer class="site-footer"><a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a><span>AN AVIATION KNOWLEDGE NETWORK</span><span>© 2026 STRATOCRUX</span></footer>
+
+  <footer class="site-footer"><a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a><span>THE HANGAR · AN AVIATION KNOWLEDGE NETWORK</span><span>© 2026 STRATOCRUX</span></footer>
   <script type="module" src="community.js"></script>
 </body>
 </html>

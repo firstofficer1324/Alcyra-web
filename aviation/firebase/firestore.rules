@@ -13,27 +13,120 @@ service cloud.firestore {
       return role in ['student', 'pilot', 'instructor', 'engineer', 'enthusiast', 'other'];
     }
 
-    function validQuestion(data) {
+    function validCategory(category) {
+      return category in [
+        'Principles of Flight', 'Meteorology', 'Air Navigation',
+        'Aircraft Systems', 'Flight Operations', 'Aviation Regulations',
+        'Aircraft Engineering', 'Training & Learning', 'Other'
+      ];
+    }
+
+    function validPostContent(data) {
       return data.title is string
         && data.title.size() >= 12
         && data.title.size() <= 140
         && data.body is string
         && data.body.size() >= 30
         && data.body.size() <= 5000
-        && data.category in [
-          'Principles of Flight', 'Meteorology', 'Air Navigation',
-          'Aircraft Systems', 'Flight Operations', 'Aviation Regulations',
-          'Aircraft Engineering', 'Training & Learning', 'Other'
-        ]
+        && validCategory(data.category)
         && data.tags is list
-        && data.tags.size() <= 5;
+        && data.tags.size() <= 5
+        && data.authorId is string;
+    }
+
+    function validPollOptions(options) {
+      return options is list
+        && options.size() >= 2
+        && options.size() <= 5
+        && options[0] is string
+        && options[0].size() >= 1
+        && options[0].size() <= 100
+        && options[1] is string
+        && options[1].size() >= 1
+        && options[1].size() <= 100
+        && (options.size() < 3 || (options[2] is string && options[2].size() >= 1 && options[2].size() <= 100))
+        && (options.size() < 4 || (options[3] is string && options[3].size() >= 1 && options[3].size() <= 100))
+        && (options.size() < 5 || (options[4] is string && options[4].size() >= 1 && options[4].size() <= 100));
+    }
+
+    function validOptionalPostFields(data) {
+      return (!('type' in data) || data.type in ['question', 'discussion', 'field-note', 'poll'])
+        && (!('status' in data) || data.status in ['open', 'resolved'])
+        && (!('replyCount' in data) || (data.replyCount is int && data.replyCount >= 0))
+        && (!('acceptedAnswerId' in data) || data.acceptedAnswerId == null || data.acceptedAnswerId is string)
+        && (!('lastReplyId' in data) || data.lastReplyId == null || data.lastReplyId is string)
+        && (data.get('type', 'question') == 'poll'
+          ? ('pollOptions' in data && validPollOptions(data.pollOptions))
+          : !('pollOptions' in data));
+    }
+
+    function validNewConversation(data) {
+      return data.keys().hasOnly([
+          'type', 'title', 'body', 'category', 'tags', 'authorId',
+          'status', 'replyCount', 'acceptedAnswerId', 'lastReplyId',
+          'pollOptions', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'type', 'title', 'body', 'category', 'tags', 'authorId',
+          'status', 'replyCount', 'acceptedAnswerId', 'lastReplyId',
+          'createdAt', 'updatedAt'
+        ])
+        && validPostContent(data)
+        && data.type in ['question', 'discussion', 'field-note', 'poll']
+        && data.status == 'open'
+        && data.replyCount == 0
+        && data.acceptedAnswerId == null
+        && data.lastReplyId == null
+        && validOptionalPostFields(data)
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function validLegacyQuestion(data) {
+      // Backwards compatibility while the existing question-only client is replaced.
+      return data.keys().hasOnly(['title', 'body', 'category', 'tags', 'authorId', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['title', 'body', 'category', 'tags', 'authorId', 'createdAt', 'updatedAt'])
+        && validPostContent(data)
+        && data.authorId == request.auth.uid
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function validOwnerConversationUpdate(questionId) {
+      return verifiedMember()
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'body', 'category', 'tags', 'status', 'acceptedAnswerId', 'pollOptions', 'updatedAt'
+        ])
+        && validPostContent(request.resource.data)
+        && validOptionalPostFields(request.resource.data)
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.get('acceptedAnswerId', null) == null
+          || exists(/databases/$(database)/documents/questions/$(questionId)/answers/$(request.resource.data.acceptedAnswerId)))
+        && (request.resource.data.get('status', 'open') != 'resolved'
+          || (request.resource.data.get('type', 'question') == 'question'
+            && request.resource.data.get('acceptedAnswerId', null) is string));
+    }
+
+    function validReplyCounterUpdate(questionId) {
+      let answerPath = /databases/$(database)/documents/questions/$(questionId)/answers/$(request.resource.data.lastReplyId);
+      return verifiedMember()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount', 'lastReplyId', 'updatedAt'])
+        && request.resource.data.replyCount == resource.data.get('replyCount', 0) + 1
+        && request.resource.data.lastReplyId is string
+        && request.resource.data.updatedAt == request.time
+        && existsAfter(answerPath)
+        && getAfter(answerPath).data.authorId == request.auth.uid
+        && getAfter(answerPath).data.createdAt == request.time;
     }
 
     match /profiles/{userId} {
       // Only public profile fields belong here. Never store email addresses or private data.
       allow get, list: if true;
 
-      allow create: if signedIn()
+      allow create: if verifiedMember()
         && request.auth.uid == userId
         && request.resource.data.keys().hasOnly(['displayName', 'role', 'bio', 'createdAt', 'updatedAt'])
         && request.resource.data.keys().hasAll(['displayName', 'role', 'bio', 'createdAt', 'updatedAt'])
@@ -46,7 +139,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
 
-      allow update: if signedIn()
+      allow update: if verifiedMember()
         && request.auth.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'role', 'bio', 'updatedAt'])
         && request.resource.data.displayName is string
@@ -61,26 +154,16 @@ service cloud.firestore {
     }
 
     match /questions/{questionId} {
-      // Questions and answers are public to read. Posting requires a verified account.
+      // Public conversations remain readable without an account.
       allow get, list: if true;
 
       allow create: if verifiedMember()
-        && request.resource.data.keys().hasOnly(['title', 'body', 'category', 'tags', 'authorId', 'createdAt', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['title', 'body', 'category', 'tags', 'authorId', 'createdAt', 'updatedAt'])
-        && validQuestion(request.resource.data)
         && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
+        && (validNewConversation(request.resource.data) || validLegacyQuestion(request.resource.data));
 
-      allow update: if verifiedMember()
-        && resource.data.authorId == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'category', 'tags', 'updatedAt'])
-        && validQuestion(request.resource.data)
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.updatedAt == request.time;
+      allow update: if validOwnerConversationUpdate(questionId)
+        || validReplyCounterUpdate(questionId);
 
-      // Deletion and moderation are handled by an administrator in the Firebase console.
       allow delete: if false;
 
       match /answers/{answerId} {
@@ -108,10 +191,78 @@ service cloud.firestore {
 
         allow delete: if false;
       }
+
+      match /votes/{userId} {
+        allow get, list: if true;
+        allow create: if verifiedMember()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['userId', 'createdAt'])
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+        allow delete: if verifiedMember() && request.auth.uid == userId;
+        allow update: if false;
+      }
+
+      match /pollResults/{resultId} {
+        allow get, list: if true;
+
+        // Result rows are public aggregates. They contain no member identity.
+        // Each poll creates one row per option in the same atomic batch as the poll itself.
+        allow create: if verifiedMember()
+          && resultId in ['0', '1', '2', '3', '4']
+          && request.resource.data.keys().hasOnly(['optionIndex', 'count', 'createdAt', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['optionIndex', 'count', 'createdAt', 'updatedAt'])
+          && request.resource.data.optionIndex is int
+          && request.resource.data.count == 0
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && ((resultId == '0' && request.resource.data.optionIndex == 0)
+            || (resultId == '1' && request.resource.data.optionIndex == 1)
+            || (resultId == '2' && request.resource.data.optionIndex == 2)
+            || (resultId == '3' && request.resource.data.optionIndex == 3)
+            || (resultId == '4' && request.resource.data.optionIndex == 4))
+          && existsAfter(/databases/$(database)/documents/questions/$(questionId))
+          && getAfter(/databases/$(database)/documents/questions/$(questionId)).data.type == 'poll'
+          && request.resource.data.optionIndex < getAfter(/databases/$(database)/documents/questions/$(questionId)).data.pollOptions.size();
+
+        allow update: if verifiedMember()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'updatedAt'])
+          && request.resource.data.count == resource.data.count + 1
+          && request.resource.data.updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/questions/$(questionId)/pollVotes/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/questions/$(questionId)/pollVotes/$(request.auth.uid)).data.optionIndex == resource.data.optionIndex;
+
+        allow delete: if false;
+      }
+
+      match /pollVotes/{userId} {
+        // A member can read only their own vote. Other clients only see aggregate pollResults.
+        allow get: if verifiedMember() && request.auth.uid == userId;
+        allow list: if false;
+        allow create: if verifiedMember()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['userId', 'optionIndex', 'resultId', 'createdAt'])
+          && request.resource.data.keys().hasAll(['userId', 'optionIndex', 'resultId', 'createdAt'])
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.optionIndex is int
+          && request.resource.data.createdAt == request.time
+          && get(/databases/$(database)/documents/questions/$(questionId)).data.type == 'poll'
+          && request.resource.data.optionIndex >= 0
+          && request.resource.data.optionIndex < get(/databases/$(database)/documents/questions/$(questionId)).data.pollOptions.size()
+          && ((request.resource.data.resultId == '0' && request.resource.data.optionIndex == 0)
+            || (request.resource.data.resultId == '1' && request.resource.data.optionIndex == 1)
+            || (request.resource.data.resultId == '2' && request.resource.data.optionIndex == 2)
+            || (request.resource.data.resultId == '3' && request.resource.data.optionIndex == 3)
+            || (request.resource.data.resultId == '4' && request.resource.data.optionIndex == 4))
+          && existsAfter(/databases/$(database)/documents/questions/$(questionId)/pollResults/$(request.resource.data.resultId))
+          && getAfter(/databases/$(database)/documents/questions/$(questionId)/pollResults/$(request.resource.data.resultId)).data.optionIndex == request.resource.data.optionIndex
+          && getAfter(/databases/$(database)/documents/questions/$(questionId)/pollResults/$(request.resource.data.resultId)).data.count == get(/databases/$(database)/documents/questions/$(questionId)/pollResults/$(request.resource.data.resultId)).data.count + 1;
+        allow update, delete: if false;
+      }
     }
 
     match /reports/{reportId} {
-      // Reports can be submitted by verified members. Clients cannot read or alter reports.
+      // Reports are private. Members can submit them but cannot read or alter them.
       allow create: if verifiedMember()
         && request.resource.data.keys().hasOnly(['reporterId', 'targetType', 'targetId', 'reason', 'details', 'createdAt'])
         && request.resource.data.keys().hasAll(['reporterId', 'targetType', 'targetId', 'reason', 'details', 'createdAt'])

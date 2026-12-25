@@ -1,22 +1,19 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {
-  initializeAppCheck, ReCaptchaEnterpriseProvider
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  updateProfile, sendEmailVerification, sendPasswordResetEmail,
-  signOut, reload
+  updateProfile, sendEmailVerification, sendPasswordResetEmail, signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
-  getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc,
-  query, orderBy, limit, serverTimestamp
+  getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc,
+  deleteDoc, query, orderBy, limit, serverTimestamp, runTransaction,
+  writeBatch, increment, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
-// Public reCAPTCHA Enterprise site key registered for this Firebase App Check app.
-// Replace the placeholder with the SAME site key used when registering App Check in Firebase.
-// This is a public site key, not a secret key. Never place a reCAPTCHA secret or service-account key here.
+// Keep the SAME public reCAPTCHA Enterprise site key already registered in Firebase App Check.
+// If replacing this file, copy your existing site key into this constant before deploying.
 const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LffW08uAAAAAHpPaumR86rIP7eTvLjEwz8bLnc6";
 
 const CATEGORIES = [
@@ -24,13 +21,27 @@ const CATEGORIES = [
   "Flight Operations", "Aviation Regulations", "Aircraft Engineering",
   "Training & Learning", "Other"
 ];
-const configReady = Object.values(firebaseConfig).every(value => typeof value === "string" && value.trim() && !value.includes("PASTE_"));
+const POST_TYPES = ["question", "discussion", "field-note", "poll"];
+const ROLE_LABELS = {
+  student: "Student / aspiring pilot", pilot: "Pilot", instructor: "Instructor",
+  engineer: "Aviation engineer", enthusiast: "Aviation enthusiast", other: "Other"
+};
+const TYPE_LABELS = { question: "Question", discussion: "Discussion", "field-note": "Field Note", poll: "Poll" };
+const TYPE_DESCRIPTIONS = {
+  question: "Ask a clear question and share what you already understand or have tried.",
+  discussion: "Open a topic for thoughtful exchange, different perspectives and experience.",
+  "field-note": "Share a useful explanation, observation, diagram description or learning resource.",
+  poll: "Ask the community to choose between options. Add two to five concise choices."
+};
 const $ = id => document.getElementById(id);
+const configReady = Object.values(firebaseConfig).every(value => typeof value === "string" && value.trim() && !value.includes("PASTE_"));
 let auth = null;
 let db = null;
 let currentUser = null;
-let cachedQuestions = [];
+let cachedConversations = [];
 let profileCache = new Map();
+let activeFeedFilter = "latest";
+let currentConversation = null;
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -41,254 +52,485 @@ function setStatus(id, message, kind = "") {
   el.textContent = message;
   el.className = (el.className.split(" ").filter(c => !["error", "success"].includes(c)).join(" ") + (kind ? ` ${kind}` : "")).trim();
 }
+function toast(message, kind = "") {
+  const existing = $("sc-toast"); existing?.remove();
+  const node = document.createElement("div"); node.id = "sc-toast"; node.className = `toast ${kind}`; node.textContent = message;
+  document.body.appendChild(node); window.setTimeout(() => node.remove(), 4200);
+}
+function dateValue(timestamp) {
+  if (!timestamp) return 0;
+  if (typeof timestamp.toMillis === "function") return timestamp.toMillis();
+  if (typeof timestamp.toDate === "function") return timestamp.toDate().getTime();
+  const parsed = new Date(timestamp).getTime(); return Number.isFinite(parsed) ? parsed : 0;
+}
 function dateLabel(timestamp) {
-  if (!timestamp || typeof timestamp.toDate !== "function") return "JUST NOW";
-  return timestamp.toDate().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }).toUpperCase();
+  const value = dateValue(timestamp);
+  if (!value) return "JUST NOW";
+  return new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }).toUpperCase();
 }
 function initials(name = "Member") { return name.trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase(); }
+function roleLabel(role) { return ROLE_LABELS[role] || "Community member"; }
+function postType(item) { return POST_TYPES.includes(item?.type) ? item.type : "question"; }
+function replyCount(item) { return Number.isInteger(item?.replyCount) ? item.replyCount : null; }
 function safeNext() {
   const raw = new URLSearchParams(location.search).get("next") || "index.html";
   const candidate = new URL(raw, location.href);
   return candidate.origin === location.origin && candidate.pathname.includes("/community/") ? candidate.href : new URL("index.html", location.href).href;
 }
-function loginUrl(next = location.href) {
-  return `login.html?next=${encodeURIComponent(next)}`;
-}
+function loginUrl(next = location.href) { return `login.html?next=${encodeURIComponent(next)}`; }
 function renderAuthNav(user) {
-  const link = $("auth-nav");
-  if (!link) return;
+  const link = $("auth-nav"); if (!link) return;
   if (user) {
-    link.textContent = "SIGN OUT";
-    link.href = "#signout";
-    link.onclick = async event => { event.preventDefault(); await signOut(auth); location.href = "index.html"; };
-  } else {
-    link.textContent = "SIGN IN";
-    link.href = loginUrl(location.href);
-    link.onclick = null;
-  }
+    link.textContent = "SIGN OUT"; link.href = "#signout";
+    link.onclick = async event => { event.preventDefault(); try { await signOut(auth); location.href = "index.html"; } catch (error) { toast(friendlyError(error), "error"); } };
+  } else { link.textContent = "SIGN IN"; link.href = loginUrl(location.href); link.onclick = null; }
 }
-function configWarning() {
-  const message = "Community setup is not connected yet. Add your Firebase web-app configuration in firebase-config.js, then enable Authentication and deploy the supplied Firestore rules.";
-  for (const id of ["feed-status", "question-status", "ask-gate", "auth-status"]) {
-    const el = $(id);
-    if (el) { el.textContent = message; show(el, true); }
+function showSetupWarning(message) {
+  for (const id of ["feed-status", "conversation-status", "composer-gate", "auth-status", "members-status", "member-status"]) {
+    const el = $(id); if (el) { el.textContent = message; show(el, true); }
   }
-  show($("question-list"), false);
-  show($("ask-form"), false);
-  show($("question-content"), false);
-  show($("answers-section"), false);
-  show($("auth-form"), false);
-  show($("google-auth-wrap"), false);
-}
-function appCheckConfigWarning() {
-  const message = "Community security setup is incomplete. Add the registered reCAPTCHA Enterprise site key to community.js before using the community.";
-  for (const id of ["feed-status", "question-status", "ask-gate", "auth-status"]) {
-    const el = $(id);
-    if (el) { el.textContent = message; show(el, true); }
-  }
-  show($("question-list"), false);
-  show($("ask-form"), false);
-  show($("question-content"), false);
-  show($("answers-section"), false);
-  show($("auth-form"), false);
-  show($("google-auth-wrap"), false);
+  for (const id of ["conversation-list", "conversation-form", "conversation-content", "replies-section", "auth-form", "google-auth-wrap", "members-list", "member-profile"]) show($(id), false);
 }
 async function getProfile(uid) {
+  if (!uid) return { displayName: "Community member", role: "other", bio: "" };
   if (profileCache.has(uid)) return profileCache.get(uid);
   try {
     const snap = await getDoc(doc(db, "profiles", uid));
-    const profile = snap.exists() ? snap.data() : { displayName: "Community member", role: "other" };
-    profileCache.set(uid, profile);
-    return profile;
+    const profile = snap.exists() ? snap.data() : { displayName: "Community member", role: "other", bio: "" };
+    profileCache.set(uid, profile); return profile;
   } catch (error) {
-    console.error("Profile lookup failed", error);
-    return { displayName: "Community member", role: "other" };
+    console.warn("Profile lookup failed", error);
+    return { displayName: "Community member", role: "other", bio: "" };
   }
 }
 async function ensureProfile(user, role = "enthusiast") {
   if (!user || !user.emailVerified) return;
   const profileRef = doc(db, "profiles", user.uid);
-  const profileSnap = await getDoc(profileRef);
-  if (!profileSnap.exists()) {
+  await runTransaction(db, async transaction => {
+    const profileSnap = await transaction.get(profileRef);
+    if (profileSnap.exists()) return;
     const displayName = (user.displayName || (user.email || "Aviation member").split("@")[0]).slice(0, 60);
-    await setDoc(profileRef, { displayName, role, bio: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    profileCache.delete(user.uid);
-  }
-}
-function initCategoryControls() {
-  const select = $("category-filter");
-  const askSelect = $("question-category");
-  if (select) CATEGORIES.forEach(category => select.add(new Option(category, category)));
-  if (askSelect) CATEGORIES.forEach(category => askSelect.add(new Option(category, category)));
-  const chips = $("topic-chips");
-  if (chips) {
-    ["Principles of Flight", "Meteorology", "Air Navigation", "Aircraft Systems", "Training & Learning"].forEach(category => {
-      const button = document.createElement("button");
-      button.type = "button"; button.className = "topic-chip"; button.textContent = category;
-      button.addEventListener("click", () => {
-        if (select) select.value = select.value === category ? "all" : category;
-        renderFeed();
-      });
-      chips.appendChild(button);
+    transaction.set(profileRef, {
+      displayName: displayName.length >= 2 ? displayName : "Aviation member",
+      role: ROLE_LABELS[role] ? role : "enthusiast",
+      bio: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp()
     });
-  }
+  });
+  profileCache.delete(user.uid);
 }
+function categoryOptions(select) {
+  if (!select) return;
+  CATEGORIES.forEach(category => {
+    if (![...select.options].some(option => option.value === category)) select.add(new Option(category, category));
+  });
+}
+function configWarning() {
+  showSetupWarning("Community setup is incomplete. Check aviation/community/firebase-config.js and make sure the Firebase web app configuration is present.");
+}
+function appCheckWarning() {
+  showSetupWarning("Community security setup is incomplete. Add the existing registered reCAPTCHA Enterprise site key to community.js.");
+}
+
+// --------------------------- PUBLIC CONVERSATION FEED ---------------------------
 async function loadFeed() {
-  setStatus("feed-status", "Loading recent discussions…");
+  setStatus("feed-status", "Loading the latest conversations…");
   try {
-    const snapshot = await getDocs(query(collection(db, "questions"), orderBy("createdAt", "desc"), limit(25)));
-    cachedQuestions = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    renderFeed();
-    setStatus("feed-status", cachedQuestions.length ? `${cachedQuestions.length} RECENT DISCUSSIONS` : "NO DISCUSSIONS YET — START THE FIRST ONE.");
+    const snapshot = await getDocs(query(collection(db, "questions"), orderBy("createdAt", "desc"), limit(50)));
+    cachedConversations = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    await renderFeed();
+    setStatus("feed-status", cachedConversations.length ? `${cachedConversations.length} RECENT CONVERSATIONS LOADED` : "THE HANGAR IS QUIET — START THE FIRST CONVERSATION.");
   } catch (error) {
-    console.error(error);
+    console.error("Feed load failed", error);
     setStatus("feed-status", friendlyError(error), "error");
   }
 }
 async function renderFeed() {
-  const list = $("question-list"); if (!list) return;
+  const list = $("conversation-list"); if (!list) return;
   const search = ($("search-input")?.value || "").trim().toLowerCase();
   const category = $("category-filter")?.value || "all";
-  const filtered = cachedQuestions.filter(item => {
-    const matchesCategory = category === "all" || item.category === category;
-    const haystack = `${item.title || ""} ${item.body || ""} ${(item.tags || []).join(" ")}`.toLowerCase();
-    return matchesCategory && (!search || haystack.includes(search));
+  const type = $("type-filter")?.value || "all";
+  let items = cachedConversations.filter(item => {
+    const itemType = postType(item);
+    const haystack = `${item.title || ""} ${item.body || ""} ${(item.tags || []).join(" ")} ${item.category || ""}`.toLowerCase();
+    if (category !== "all" && item.category !== category) return false;
+    if (type !== "all" && itemType !== type) return false;
+    if (search && !haystack.includes(search)) return false;
+    if (activeFeedFilter === "unanswered" && !(itemType === "question" && replyCount(item) === 0 && item.status !== "resolved")) return false;
+    if (activeFeedFilter === "resolved" && item.status !== "resolved") return false;
+    return true;
   });
+  if (activeFeedFilter === "trending") {
+    items.sort((a, b) => (replyCount(b) ?? 0) - (replyCount(a) ?? 0) || dateValue(b.updatedAt || b.createdAt) - dateValue(a.updatedAt || a.createdAt));
+  } else {
+    items.sort((a, b) => dateValue(b.createdAt) - dateValue(a.createdAt));
+  }
   list.innerHTML = "";
-  for (const item of filtered) {
-    const profile = await getProfile(item.authorId);
-    const card = document.createElement("a");
-    card.className = "question-card";
-    card.href = `question.html?id=${encodeURIComponent(item.id)}`;
-    const tags = Array.isArray(item.tags) ? item.tags.slice(0, 3) : [];
+  const uniqueAuthors = [...new Set(items.map(item => item.authorId).filter(Boolean))];
+  await Promise.all(uniqueAuthors.map(uid => getProfile(uid)));
+  for (const item of items) {
+    const profile = profileCache.get(item.authorId) || { displayName: "Community member", role: "other" };
+    const typeName = TYPE_LABELS[postType(item)];
+    const tags = Array.isArray(item.tags) ? item.tags.slice(0, 4) : [];
+    const status = item.status === "resolved" ? '<span class="status-badge resolved">RESOLVED</span>' : "";
+    const card = document.createElement("article"); card.className = "conversation-card";
     card.innerHTML = `
-      <div class="question-card-top"><span class="category-label">${escapeHTML(item.category || "AVIATION")}</span><span class="detail-meta">${dateLabel(item.createdAt)}</span></div>
-      <h3>${escapeHTML(item.title || "Untitled question")}</h3>
-      <p class="question-excerpt">${escapeHTML((item.body || "").slice(0, 230))}${(item.body || "").length > 230 ? "…" : ""}</p>
-      <div class="question-card-bottom"><span class="author-line"><span class="avatar">${escapeHTML(initials(profile.displayName))}</span> ${escapeHTML(profile.displayName || "Community member")} · SELF-DESCRIBED ${escapeHTML((profile.role || "member").toUpperCase())}</span><span class="tag-list">${tags.map(tag => `<span class="tag-pill">${escapeHTML(tag)}</span>`).join("")}</span></div>`;
+      <div class="card-top"><div class="action-cluster"><span class="type-badge ${escapeHTML(postType(item))}">${escapeHTML(typeName)}</span>${status}</div><span class="card-date">${dateLabel(item.createdAt)}</span></div>
+      <a class="card-title-link" href="conversation.html?id=${encodeURIComponent(item.id)}"><h3>${escapeHTML(item.title || "Untitled conversation")}</h3></a>
+      <p class="excerpt">${escapeHTML((item.body || "").slice(0, 250))}${(item.body || "").length > 250 ? "…" : ""}</p>
+      <div class="card-bottom"><span class="card-author"><span class="avatar">${escapeHTML(initials(profile.displayName))}</span><a href="member.html?uid=${encodeURIComponent(item.authorId || "")}">${escapeHTML(profile.displayName || "Community member")}</a><span>· ${escapeHTML(roleLabel(profile.role).toUpperCase())} (SELF-DESCRIBED)</span></span><span class="card-metadata"><span class="card-category">${escapeHTML(item.category || "AVIATION")}</span><span>↳ ${replyCount(item) === null ? "OPEN DISCUSSION" : `${replyCount(item)} REPLIES`}</span><span class="tag-list">${tags.map(tag => `<span class="tag-pill">${escapeHTML(tag)}</span>`).join("")}</span></span></div>`;
     list.appendChild(card);
   }
-  show($("empty-state"), filtered.length === 0);
-  if ($("result-count")) $("result-count").textContent = `${filtered.length} MATCHING DISCUSSION${filtered.length === 1 ? "" : "S"} · LATEST 25`;
-  document.querySelectorAll(".topic-chip").forEach(button => button.classList.toggle("active", button.textContent === category));
+  show($("empty-state"), items.length === 0);
+  if ($("result-count")) $("result-count").textContent = `${items.length} CONVERSATION${items.length === 1 ? "" : "S"} SHOWN`;
+  document.querySelectorAll(".feed-tab").forEach(button => button.classList.toggle("active", button.dataset.filter === activeFeedFilter));
+  document.querySelectorAll(".topic-link").forEach(button => button.classList.toggle("active", button.dataset.category === category));
 }
-function showAskGate(user) {
-  const gate = $("ask-gate"); const form = $("ask-form");
-  if (!gate || !form) return;
+function initFeedPage() {
+  categoryOptions($("category-filter"));
+  $("search-input")?.addEventListener("input", renderFeed);
+  $("category-filter")?.addEventListener("change", renderFeed);
+  $("type-filter")?.addEventListener("change", renderFeed);
+  document.querySelectorAll(".feed-tab").forEach(button => button.addEventListener("click", () => { activeFeedFilter = button.dataset.filter; renderFeed(); }));
+  document.querySelectorAll(".topic-link").forEach(button => button.addEventListener("click", () => {
+    const select = $("category-filter");
+    if (select) select.value = select.value === button.dataset.category ? "all" : button.dataset.category;
+    renderFeed(); $("conversation-board")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  loadFeed();
+}
+
+// --------------------------- CREATE CONVERSATIONS ---------------------------
+function updateComposerType() {
+  const type = $("conversation-type")?.value || "question";
+  if ($("type-description")) $("type-description").textContent = TYPE_DESCRIPTIONS[type] || TYPE_DESCRIPTIONS.question;
+  show($("poll-options-wrap"), type === "poll");
+  if ($("conversation-title")) {
+    const placeholders = {
+      question: "e.g. Why does lift decrease beyond the critical angle of attack?",
+      discussion: "e.g. What makes a strong aviation learning environment?",
+      "field-note": "e.g. A simple way to remember the relationship between QNH and altitude",
+      poll: "e.g. Which aviation subject did you find most challenging?"
+    };
+    $("conversation-title").placeholder = placeholders[type] || placeholders.question;
+  }
+}
+function showComposerGate(user) {
+  const gate = $("composer-gate"), form = $("conversation-form"); if (!gate || !form) return;
   show(form, false); show(gate, true);
   if (!user) {
-    gate.innerHTML = `<h3>Sign in to ask the community</h3><p>You can browse discussions without an account. Sign in with Google or email to publish a question.</p><a class="button" href="${escapeHTML(loginUrl(location.href))}">SIGN IN / CREATE ACCOUNT ↗</a>`;
+    gate.innerHTML = `<h3>Join the conversation</h3><p>Browse The Hangar freely. Sign in with Google or email to start a conversation and contribute to the community.</p><a class="button" href="${escapeHTML(loginUrl(location.href))}">SIGN IN / CREATE ACCOUNT ↗</a>`;
   } else if (!user.emailVerified) {
-    gate.innerHTML = `<h3>Verify your email to contribute</h3><p>We've limited posting to verified accounts to reduce spam. Check your inbox for the Firebase verification email.</p><button class="button" id="gate-resend" type="button">RESEND VERIFICATION</button><span class="inline-status" id="gate-status"></span>`;
-    $("gate-resend")?.addEventListener("click", async () => {
-      try { await sendEmailVerification(user); setStatus("gate-status", "Verification email sent.", "success"); }
-      catch (error) { setStatus("gate-status", friendlyError(error), "error"); }
+    gate.innerHTML = `<h3>Verify your email to contribute</h3><p>We ask members to verify their email address before publishing. Check your inbox or resend the verification link below.</p><button class="button" id="resend-composer-verification" type="button">RESEND VERIFICATION</button><span class="inline-status" id="composer-gate-status"></span>`;
+    $("resend-composer-verification")?.addEventListener("click", async () => {
+      try { await sendEmailVerification(user); setStatus("composer-gate-status", "Verification email sent.", "success"); }
+      catch (error) { setStatus("composer-gate-status", friendlyError(error), "error"); }
     });
-  } else show(form, true), show(gate, false);
+  } else { show(gate, false); show(form, true); }
 }
-async function handleAskSubmit(event) {
+async function handleConversationSubmit(event) {
   event.preventDefault();
-  if (!currentUser || !currentUser.emailVerified) return showAskGate(currentUser);
-  const button = $("submit-question"); button.disabled = true;
-  setStatus("ask-status", "Publishing your question…");
-  const title = $("question-title").value.trim();
-  const body = $("question-body").value.trim();
-  const category = $("question-category").value;
-  const tags = $("question-tags").value.split(",").map(item => item.trim().toLowerCase().replace(/[^a-z0-9 -]/g, "")).filter(Boolean).slice(0, 5);
+  if (!currentUser || !currentUser.emailVerified) return showComposerGate(currentUser);
+  const button = $("publish-conversation"); if (button) button.disabled = true;
+  setStatus("composer-status", "Publishing your conversation…");
+  const type = $("conversation-type").value;
+  const title = $("conversation-title").value.trim();
+  const body = $("conversation-body").value.trim();
+  const category = $("conversation-category").value;
+  const tags = $("conversation-tags").value.split(",").map(item => item.trim().toLowerCase().replace(/[^a-z0-9 -]/g, "")).filter(Boolean).slice(0, 5);
+  const pollOptions = [1, 2, 3, 4, 5].map(n => $(`poll-option-${n}`)?.value.trim() || "").filter(Boolean);
+  if (!POST_TYPES.includes(type)) { setStatus("composer-status", "Choose a valid conversation format.", "error"); if (button) button.disabled = false; return; }
+  if (title.length < 12 || body.length < 30) { setStatus("composer-status", "Add a title of at least 12 characters and a post of at least 30 characters.", "error"); if (button) button.disabled = false; return; }
+  if (type === "poll" && (pollOptions.length < 2 || pollOptions.length > 5)) { setStatus("composer-status", "A poll needs between two and five non-empty options.", "error"); if (button) button.disabled = false; return; }
+  const payload = {
+    type, title, body, category, tags, authorId: currentUser.uid,
+    status: "open", replyCount: 0, acceptedAnswerId: null, lastReplyId: null,
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  };
+  if (type === "poll") payload.pollOptions = pollOptions;
   try {
-    const reference = await addDoc(collection(db, "questions"), {
-      title, body, category, tags, authorId: currentUser.uid,
-      createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-    });
-    location.href = `question.html?id=${encodeURIComponent(reference.id)}`;
+    let reference;
+    if (type === "poll") {
+      reference = doc(collection(db, "questions"));
+      const batch = writeBatch(db);
+      batch.set(reference, payload);
+      pollOptions.forEach((_, index) => {
+        batch.set(doc(db, "questions", reference.id, "pollResults", String(index)), {
+          optionIndex: index, count: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+      });
+      await batch.commit();
+    } else {
+      reference = await addDoc(collection(db, "questions"), payload);
+    }
+    location.href = `conversation.html?id=${encodeURIComponent(reference.id)}`;
   } catch (error) {
-    setStatus("ask-status", friendlyError(error), "error");
-    button.disabled = false;
+    setStatus("composer-status", friendlyError(error), "error"); if (button) button.disabled = false;
   }
 }
-async function loadQuestion() {
+function initComposerPage() {
+  showComposerGate(currentUser);
+  $("conversation-type")?.addEventListener("change", updateComposerType);
+  $("conversation-form")?.addEventListener("submit", handleConversationSubmit);
+  updateComposerType();
+}
+
+// --------------------------- CONVERSATION DETAIL / REPLIES ---------------------------
+async function loadConversation() {
   const id = new URLSearchParams(location.search).get("id");
-  if (!id) return setStatus("question-status", "This discussion link is missing its question ID.", "error");
+  if (!id) return setStatus("conversation-status", "This conversation link is missing its ID.", "error");
   try {
     const snap = await getDoc(doc(db, "questions", id));
-    if (!snap.exists()) return setStatus("question-status", "This discussion could not be found. It may have been removed.", "error");
-    const item = { id, ...snap.data() };
-    const profile = await getProfile(item.authorId);
-    document.title = `${item.title} | StratoCrux Aviation`;
-    const container = $("question-content");
-    container.innerHTML = `
-      <div class="category-label">${escapeHTML(item.category || "AVIATION")}</div>
-      <h1>${escapeHTML(item.title)}</h1>
-      <div class="detail-meta"><span>POSTED ${dateLabel(item.createdAt)}</span><span>${(item.tags || []).length ? (item.tags || []).map(escapeHTML).join(" · ") : "COMMUNITY QUESTION"}</span></div>
-      <div class="question-body">${escapeHTML(item.body)}</div>
-      <div class="detail-author"><span class="avatar">${escapeHTML(initials(profile.displayName))}</span><div><strong>${escapeHTML(profile.displayName || "Community member")}</strong><small>SELF-DESCRIBED ${(profile.role || "member").toUpperCase()}</small></div></div>
-      <div class="detail-actions"><button class="report-button" id="report-question" type="button">REPORT THIS QUESTION</button></div>`;
-    show(container, true); show($("question-status"), false); show($("answers-section"), true);
-    $("report-question")?.addEventListener("click", () => reportContent("question", item.id));
-    await loadAnswers(item.id);
+    if (!snap.exists()) return setStatus("conversation-status", "This conversation could not be found. It may have been removed.", "error");
+    currentConversation = { id, ...snap.data() };
+    await renderConversation(currentConversation);
+    await loadReplies(id);
   } catch (error) {
-    console.error(error); setStatus("question-status", friendlyError(error), "error");
+    console.error("Conversation load failed", error); setStatus("conversation-status", friendlyError(error), "error");
   }
 }
-async function loadAnswers(questionId) {
-  const list = $("answers-list");
+async function renderConversation(item) {
+  const type = postType(item);
+  const profile = await getProfile(item.authorId);
+  const container = $("conversation-content");
+  document.title = `${item.title || "Conversation"} | The Hangar | StratoCrux Aviation`;
+  const resolved = item.status === "resolved";
+  container.innerHTML = `
+    <div class="card-top"><div class="action-cluster"><span class="type-badge ${escapeHTML(type)}">${escapeHTML(TYPE_LABELS[type])}</span>${resolved ? '<span class="status-pill">RESOLVED</span>' : ""}</div><span class="card-date">${dateLabel(item.createdAt)}</span></div>
+    <h1>${escapeHTML(item.title || "Untitled conversation")}</h1>
+    <div class="detail-meta"><span>${escapeHTML(item.category || "AVIATION")}</span><span>${(item.tags || []).length ? (item.tags || []).map(escapeHTML).join(" · ") : "NO TAGS"}</span><span>${replyCount(item) === null ? "REPLIES BELOW" : `${replyCount(item)} REPLIES`}</span></div>
+    <div class="conversation-body">${escapeHTML(item.body || "")}</div>
+    <div class="detail-author"><span class="avatar">${escapeHTML(initials(profile.displayName))}</span><div><a class="profile-link" href="member.html?uid=${encodeURIComponent(item.authorId || "")}"><strong>${escapeHTML(profile.displayName || "Community member")}</strong></a><small>SELF-DESCRIBED ${escapeHTML(roleLabel(profile.role).toUpperCase())} · MEMBER PROFILE</small></div></div>
+    <div class="detail-actions"><div class="action-cluster"><button class="subtle-button" type="button" id="conversation-vote">♡ <span id="conversation-vote-count">…</span> HELPFUL</button><button class="report-button" id="report-conversation" type="button">REPORT</button></div>${item.authorId === currentUser?.uid && type === "question" ? `<div class="action-cluster">${resolved ? '<button class="subtle-button" id="reopen-conversation" type="button">REOPEN QUESTION</button>' : ""}</div>` : ""}</div>`;
+  show(container, true); show($("conversation-status"), false); show($("replies-section"), true);
+  $("report-conversation")?.addEventListener("click", () => reportContent("question", item.id));
+  $("conversation-vote")?.addEventListener("click", () => toggleVote("questions", item.id, "conversation-vote", "conversation-vote-count"));
+  $("reopen-conversation")?.addEventListener("click", async () => {
+    try { await updateDoc(doc(db, "questions", item.id), { status: "open", acceptedAnswerId: null, updatedAt: serverTimestamp() }); toast("Question reopened."); await loadConversation(); }
+    catch (error) { toast(friendlyError(error), "error"); }
+  });
+  await refreshVoteButton("questions", item.id, "conversation-vote", "conversation-vote-count");
+  if (type === "poll") await renderPoll(item);
+}
+async function refreshVoteButton(parentCollection, parentId, buttonId, countId) {
+  const button = $(buttonId); if (!button) return;
+  const voteCollection = collection(db, parentCollection, parentId, "votes");
   try {
-    const snapshot = await getDocs(query(collection(db, "questions", questionId, "answers"), orderBy("createdAt", "asc"), limit(50)));
-    $("answer-count").textContent = `${snapshot.size} ANSWER${snapshot.size === 1 ? "" : "S"}`;
+    const countSnap = await getCountFromServer(voteCollection);
+    if ($(countId)) $(countId).textContent = String(countSnap.data().count || 0);
+    if (currentUser) {
+      const ownVote = await getDoc(doc(db, parentCollection, parentId, "votes", currentUser.uid));
+      button.classList.toggle("voted", ownVote.exists());
+      button.dataset.voted = ownVote.exists() ? "true" : "false";
+    } else button.dataset.voted = "false";
+  } catch (error) { console.warn("Vote count unavailable", error); if ($(countId)) $(countId).textContent = "0"; }
+}
+async function toggleVote(parentCollection, parentId, buttonId, countId) {
+  if (!currentUser || !currentUser.emailVerified) return location.href = loginUrl(location.href);
+  const voteRef = doc(db, parentCollection, parentId, "votes", currentUser.uid);
+  const button = $(buttonId); if (button) button.disabled = true;
+  try {
+    const existing = await getDoc(voteRef);
+    if (existing.exists()) await deleteDoc(voteRef);
+    else await setDoc(voteRef, { userId: currentUser.uid, createdAt: serverTimestamp() });
+    await refreshVoteButton(parentCollection, parentId, buttonId, countId);
+  } catch (error) { toast(friendlyError(error), "error"); }
+  finally { if (button) button.disabled = false; }
+}
+async function renderPoll(item) {
+  const section = $("poll-section"); if (!section) return;
+  const options = Array.isArray(item.pollOptions) ? item.pollOptions.slice(0, 5) : [];
+  if (options.length < 2) { section.innerHTML = "<p>This poll has invalid or incomplete options.</p>"; show(section, true); return; }
+  let resultDocs = [];
+  try { const snapshot = await getDocs(collection(db, "questions", item.id, "pollResults")); resultDocs = snapshot.docs.map(itemDoc => itemDoc.data()); }
+  catch (error) { console.warn("Poll results unavailable", error); }
+  const counts = options.map((_, index) => resultDocs.find(result => result.optionIndex === index)?.count || 0);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  let ownVote = null;
+  if (currentUser?.emailVerified) {
+    try { const ownSnap = await getDoc(doc(db, "questions", item.id, "pollVotes", currentUser.uid)); if (ownSnap.exists()) ownVote = ownSnap.data().optionIndex; }
+    catch (error) { console.warn("Current poll vote unavailable", error); }
+  }
+  const resultsHTML = options.map((option, index) => {
+    const percent = total ? Math.round(counts[index] / total * 100) : 0;
+    return `<div class="poll-option-result"><div class="poll-option-label"><span>${escapeHTML(option)}</span><strong>${counts[index]} · ${percent}%</strong></div><div class="poll-bar"><span style="width:${percent}%"></span></div></div>`;
+  }).join("");
+  const controlsHTML = ownVote !== null
+    ? `<p class="poll-foot">YOUR VOTE IS RECORDED · ${total} TOTAL VOTE${total === 1 ? "" : "S"}</p>`
+    : currentUser?.emailVerified
+      ? `<form id="poll-vote-form" class="poll-vote-form">${options.map((option, index) => `<label class="poll-option"><input type="radio" name="poll-choice" value="${index}" required><span>${escapeHTML(option)}</span></label>`).join("")}<button class="button button-small" type="submit">SUBMIT VOTE ↗</button></form><p class="poll-foot">${total} VOTE${total === 1 ? "" : "S"} · ONE VOTE PER MEMBER</p>`
+      : `<p class="poll-foot">${total} VOTE${total === 1 ? "" : "S"} · <a href="${escapeHTML(loginUrl(location.href))}">SIGN IN WITH A VERIFIED ACCOUNT TO VOTE</a></p>`;
+  section.innerHTML = `<h3>Community poll</h3><div class="poll-results">${resultsHTML}</div>${controlsHTML}`;
+  show(section, true);
+  $("poll-vote-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const selected = new FormData(event.currentTarget).get("poll-choice");
+    if (selected === null || !currentUser?.emailVerified) return;
+    const button = event.currentTarget.querySelector("button"); button.disabled = true;
+    try {
+      const batch = writeBatch(db);
+      const voteRef = doc(db, "questions", item.id, "pollVotes", currentUser.uid);
+      const resultRef = doc(db, "questions", item.id, "pollResults", String(Number(selected)));
+      batch.set(voteRef, { userId: currentUser.uid, optionIndex: Number(selected), resultId: String(Number(selected)), createdAt: serverTimestamp() });
+      batch.update(resultRef, { count: increment(1), updatedAt: serverTimestamp() });
+      await batch.commit();
+      toast("Your vote has been recorded."); await renderPoll(item);
+    } catch (error) { toast(friendlyError(error), "error"); button.disabled = false; }
+  });
+}
+async function loadReplies(conversationId) {
+  const list = $("replies-list"); if (!list) return;
+  try {
+    const snapshot = await getDocs(query(collection(db, "questions", conversationId, "answers"), orderBy("createdAt", "asc"), limit(100)));
+    if ($("reply-count")) $("reply-count").textContent = `${snapshot.size} REPL${snapshot.size === 1 ? "Y" : "IES"}`;
     list.innerHTML = "";
-    if (snapshot.empty) list.innerHTML = `<div class="no-answers">No answers yet. If you can help, share what you know.</div>`;
+    if (snapshot.empty) list.innerHTML = `<div class="no-replies">No replies yet. If you can add context, explain a concept or share a useful reference, start the conversation here.</div>`;
+    const uniqueAuthors = [...new Set(snapshot.docs.map(item => item.data().authorId).filter(Boolean))];
+    await Promise.all(uniqueAuthors.map(uid => getProfile(uid)));
     for (const answerDoc of snapshot.docs) {
       const answer = { id: answerDoc.id, ...answerDoc.data() };
-      const profile = await getProfile(answer.authorId);
-      const card = document.createElement("article"); card.className = "answer-card";
-      card.innerHTML = `<div class="answer-head"><span class="answer-author"><span class="avatar">${escapeHTML(initials(profile.displayName))}</span><span><strong>${escapeHTML(profile.displayName || "Community member")}</strong><small>SELF-DESCRIBED ${(profile.role || "member").toUpperCase()} · ${dateLabel(answer.createdAt)}</small></span></span><button class="report-button" type="button">REPORT</button></div><p>${escapeHTML(answer.body || "")}</p>`;
-      card.querySelector(".report-button").addEventListener("click", () => reportContent("answer", answer.id));
+      const profile = profileCache.get(answer.authorId) || { displayName: "Community member", role: "other" };
+      const accepted = currentConversation?.acceptedAnswerId === answer.id;
+      const card = document.createElement("article"); card.className = `reply-card${accepted ? " accepted" : ""}`;
+      card.innerHTML = `<div class="reply-head"><span class="reply-author"><span class="avatar">${escapeHTML(initials(profile.displayName))}</span><span><strong><a href="member.html?uid=${encodeURIComponent(answer.authorId || "")}">${escapeHTML(profile.displayName || "Community member")}</a></strong><small>SELF-DESCRIBED ${escapeHTML(roleLabel(profile.role).toUpperCase())} · ${dateLabel(answer.createdAt)}</small></span></span><button class="report-button" type="button" data-report-answer="${escapeHTML(answer.id)}">REPORT</button></div><p class="reply-body">${escapeHTML(answer.body || "")}</p>${accepted ? '<span class="accepted-label">✓ ACCEPTED ANSWER</span>' : ""}${currentUser?.uid === currentConversation?.authorId && postType(currentConversation) === "question" && !accepted ? `<div class="detail-actions"><button class="subtle-button" type="button" data-accept-answer="${escapeHTML(answer.id)}">MARK AS ACCEPTED ANSWER</button></div>` : ""}`;
+      card.querySelector("[data-report-answer]")?.addEventListener("click", () => reportContent("answer", answer.id));
+      card.querySelector("[data-accept-answer]")?.addEventListener("click", () => acceptAnswer(answer.id));
       list.appendChild(card);
     }
-  } catch (error) { list.innerHTML = `<div class="no-answers">${escapeHTML(friendlyError(error))}</div>`; }
-  renderAnswerComposer(questionId);
+  } catch (error) { list.innerHTML = `<div class="no-replies">${escapeHTML(friendlyError(error))}</div>`; }
+  renderReplyComposer(conversationId);
 }
-function renderAnswerComposer(questionId) {
-  const box = $("answer-composer"); if (!box) return;
-  if (!currentUser) {
-    box.innerHTML = `<h3>Have something to add?</h3><p class="question-excerpt">Sign in to share an explanation or answer.</p><a class="button" href="${escapeHTML(loginUrl(location.href))}">SIGN IN TO ANSWER ↗</a>`;
-  } else if (!currentUser.emailVerified) {
-    box.innerHTML = `<h3>Verify your email to answer</h3><p class="question-excerpt">Posting is available to verified members. Check your inbox or resend the verification email.</p><button class="button" id="answer-resend" type="button">RESEND VERIFICATION</button><span class="inline-status" id="answer-status"></span>`;
-    $("answer-resend")?.addEventListener("click", async () => {
-      try { await sendEmailVerification(currentUser); setStatus("answer-status", "Verification email sent.", "success"); }
-      catch (error) { setStatus("answer-status", friendlyError(error), "error"); }
-    });
-  } else {
-    box.innerHTML = `<h3>Share your answer</h3><form id="answer-form"><textarea id="answer-body" minlength="20" maxlength="5000" required placeholder="Explain your reasoning, add context and include references where useful."></textarea><div class="form-actions"><button class="button" id="submit-answer" type="submit">POST ANSWER ↗</button><span class="inline-status" id="answer-status" role="status"></span></div></form>`;
-    $("answer-form").addEventListener("submit", async event => {
-      event.preventDefault();
-      const button = $("submit-answer"); button.disabled = true;
-      setStatus("answer-status", "Posting answer…");
-      try {
-        await addDoc(collection(db, "questions", questionId, "answers"), {
-          body: $("answer-body").value.trim(), authorId: currentUser.uid,
-          createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-        });
-        await loadAnswers(questionId);
-      } catch (error) { setStatus("answer-status", friendlyError(error), "error"); button.disabled = false; }
-    });
-  }
-}
-async function reportContent(targetType, targetId) {
-  if (!currentUser || !currentUser.emailVerified) {
-    alert("Please sign in with a verified account before submitting a report."); return;
-  }
-  const reason = prompt("Why are you reporting this content? Enter one of: spam, harassment, misinformation, unsafe-advice, other", "other");
-  if (!reason) return;
-  const normalReason = reason.trim().toLowerCase();
-  const allowed = ["spam", "harassment", "misinformation", "unsafe-advice", "other"];
-  if (!allowed.includes(normalReason)) return alert(`Choose one of: ${allowed.join(", ")}`);
-  const details = prompt("Optional details (up to 1,000 characters):", "") || "";
+async function acceptAnswer(answerId) {
+  if (!currentUser || currentUser.uid !== currentConversation?.authorId) return;
   try {
-    await addDoc(collection(db, "reports"), { reporterId: currentUser.uid, targetType, targetId, reason: normalReason, details: details.slice(0, 1000), createdAt: serverTimestamp() });
-    alert("Thank you. Your report has been submitted for review.");
-  } catch (error) { alert(friendlyError(error)); }
+    await updateDoc(doc(db, "questions", currentConversation.id), { status: "resolved", acceptedAnswerId: answerId, updatedAt: serverTimestamp() });
+    toast("Accepted answer saved. This question is now resolved.");
+    await loadConversation();
+  } catch (error) { toast(friendlyError(error), "error"); }
 }
+function renderReplyComposer(conversationId) {
+  const box = $("reply-composer"); if (!box) return;
+  if (!currentUser) {
+    box.innerHTML = `<h3>Add your perspective</h3><p>Reading is open to everyone. Sign in when you're ready to contribute.</p><a class="button" href="${escapeHTML(loginUrl(location.href))}">SIGN IN TO REPLY ↗</a>`;
+  } else if (!currentUser.emailVerified) {
+    box.innerHTML = `<h3>Verify your email to reply</h3><p>Posting is available to verified members. Check your inbox or resend the verification email.</p><button class="button button-small" id="resend-reply-verification" type="button">RESEND VERIFICATION</button><span id="reply-status" class="inline-status"></span>`;
+    $("resend-reply-verification")?.addEventListener("click", async () => {
+      try { await sendEmailVerification(currentUser); setStatus("reply-status", "Verification email sent.", "success"); }
+      catch (error) { setStatus("reply-status", friendlyError(error), "error"); }
+    });
+  } else if (currentConversation?.status === "resolved" && postType(currentConversation) === "question") {
+    box.innerHTML = `<h3>This question is resolved</h3><p>The author has marked an answer as accepted. You can still read the discussion and explore related conversations.</p>`;
+  } else {
+    const label = postType(currentConversation) === "question" ? "Share your answer" : "Add to the conversation";
+    box.innerHTML = `<h3>${label}</h3><form id="reply-form"><textarea id="reply-body" minlength="20" maxlength="5000" required placeholder="Share your reasoning, perspective or explanation. Add references where useful."></textarea><div class="form-actions"><button class="button button-small" id="submit-reply" type="submit">POST REPLY ↗</button><span id="reply-status" class="inline-status" role="status"></span></div></form>`;
+    $("reply-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser?.emailVerified) return;
+      const body = $("reply-body").value.trim();
+      if (body.length < 20) return setStatus("reply-status", "Please write at least 20 characters.", "error");
+      const button = $("submit-reply"); button.disabled = true; setStatus("reply-status", "Posting reply…");
+      try {
+        const parentRef = doc(db, "questions", conversationId);
+        const answerRef = doc(collection(db, "questions", conversationId, "answers"));
+        const batch = writeBatch(db);
+        batch.set(answerRef, { body, authorId: currentUser.uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        batch.update(parentRef, { replyCount: increment(1), lastReplyId: answerRef.id, updatedAt: serverTimestamp() });
+        await batch.commit();
+        toast("Your reply has been posted."); await loadConversation();
+      } catch (error) { setStatus("reply-status", friendlyError(error), "error"); button.disabled = false; }
+    });
+  }
+}
+
+// --------------------------- REPORTING ---------------------------
+function reportContent(targetType, targetId) {
+  if (!currentUser || !currentUser.emailVerified) { toast("Sign in with a verified account before submitting a report.", "error"); return; }
+  $("report-modal")?.remove();
+  const overlay = document.createElement("div"); overlay.id = "report-modal"; overlay.className = "modal-backdrop";
+  overlay.innerHTML = `<section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="report-title"><h2 id="report-title">Report this ${targetType === "answer" ? "reply" : "conversation"}</h2><p>Tell the moderators what needs attention. Reports are private and are not visible to other members.</p><form id="report-form"><label class="field-label" for="report-reason">Reason</label><select id="report-reason" required><option value="spam">Spam</option><option value="harassment">Harassment or abuse</option><option value="misinformation">Potential misinformation</option><option value="unsafe-advice">Unsafe aviation advice</option><option value="other">Other</option></select><label class="field-label" for="report-details">Additional context <span>Optional · 1,000 characters</span></label><textarea id="report-details" maxlength="1000" placeholder="Add context that will help moderators review this report."></textarea><div class="form-actions"><button class="button button-small" type="submit">SUBMIT REPORT</button><button class="subtle-button" id="cancel-report" type="button">CANCEL</button><span id="report-status" class="inline-status"></span></div></form></section>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener("click", event => { if (event.target === overlay) overlay.remove(); });
+  $("cancel-report")?.addEventListener("click", () => overlay.remove());
+  $("report-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector("button[type=submit]"); button.disabled = true;
+    try {
+      await addDoc(collection(db, "reports"), {
+        reporterId: currentUser.uid, targetType, targetId,
+        reason: $("report-reason").value,
+        details: ($("report-details").value || "").trim().slice(0, 1000),
+        createdAt: serverTimestamp()
+      });
+      overlay.remove(); toast("Thank you. Your report has been submitted for review.");
+    } catch (error) { setStatus("report-status", friendlyError(error), "error"); button.disabled = false; }
+  });
+}
+
+// --------------------------- MEMBER DIRECTORY ---------------------------
+let cachedMembers = [];
+async function loadMembers() {
+  setStatus("members-status", "Loading community members…");
+  try {
+    const snapshot = await getDocs(query(collection(db, "profiles"), orderBy("createdAt", "desc"), limit(60)));
+    cachedMembers = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    renderMembers();
+    setStatus("members-status", `${cachedMembers.length} MEMBER PROFILE${cachedMembers.length === 1 ? "" : "S"} · PUBLIC PROFILES`);
+  } catch (error) { setStatus("members-status", friendlyError(error), "error"); }
+}
+function renderMembers() {
+  const list = $("members-list"); if (!list) return;
+  const term = ($("member-search")?.value || "").trim().toLowerCase();
+  const filtered = cachedMembers.filter(member => `${member.displayName || ""} ${member.role || ""} ${member.bio || ""}`.toLowerCase().includes(term));
+  list.innerHTML = filtered.map(member => `<a class="member-card" href="member.html?uid=${encodeURIComponent(member.id)}"><div class="member-card-top"><span class="avatar">${escapeHTML(initials(member.displayName || "Member"))}</span><span><h3>${escapeHTML(member.displayName || "Community member")}</h3><small>SELF-DESCRIBED · ${escapeHTML(roleLabel(member.role).toUpperCase())}</small></span></div><p>${escapeHTML(member.bio || "A member of the StratoCrux Aviation community.")}</p></a>`).join("");
+  show($("members-empty"), filtered.length === 0);
+}
+async function loadMember() {
+  const uid = new URLSearchParams(location.search).get("uid");
+  if (!uid) return setStatus("member-status", "This member profile link is missing its ID.", "error");
+  try {
+    const profile = await getDoc(doc(db, "profiles", uid));
+    if (!profile.exists()) return setStatus("member-status", "This member profile could not be found.", "error");
+    const data = profile.data();
+    const isOwner = currentUser?.uid === uid && currentUser?.emailVerified;
+    document.title = `${data.displayName || "Member"} | The Hangar`;
+    const editPanel = isOwner ? `
+      <div class="profile-edit-wrap">
+        <button class="subtle-button" id="edit-profile-toggle" type="button">EDIT MY PROFILE</button>
+        <form id="profile-edit-form" class="profile-edit-form hidden">
+          <label class="field-label" for="profile-display-name">Display name <span>2–60 characters</span></label>
+          <input id="profile-display-name" minlength="2" maxlength="60" required value="${escapeHTML(data.displayName || "")}">
+          <label class="field-label" for="profile-role">Your role <span>Self-described</span></label>
+          <select id="profile-role">
+            ${Object.entries(ROLE_LABELS).map(([value, label]) => `<option value="${value}" ${data.role === value ? "selected" : ""}>${escapeHTML(label)}</option>`).join("")}
+          </select>
+          <label class="field-label" for="profile-bio">About you <span>Up to 280 characters</span></label>
+          <textarea id="profile-bio" maxlength="280" rows="4" placeholder="Share what you are learning or interested in.">${escapeHTML(data.bio || "")}</textarea>
+          <div class="form-actions"><button class="button button-small" id="save-profile" type="submit">SAVE PROFILE ↗</button><button class="subtle-button" id="cancel-profile-edit" type="button">CANCEL</button><span id="profile-edit-status" class="inline-status" role="status"></span></div>
+        </form>
+      </div>` : "";
+    $("member-profile").innerHTML = `<div class="profile-hero"><span class="avatar">${escapeHTML(initials(data.displayName || "Member"))}</span><div><h1>${escapeHTML(data.displayName || "Community member")}</h1><div class="profile-role">SELF-DESCRIBED · ${escapeHTML(roleLabel(data.role).toUpperCase())}</div></div></div><p class="profile-bio">${escapeHTML(data.bio || "This member has not added a bio yet.")}</p><div class="profile-meta">MEMBER SINCE ${dateLabel(data.createdAt)} · STRATOCRUX AVIATION</div>${editPanel}`;
+    show($("member-profile"), true); show($("member-status"), false);
+    $("edit-profile-toggle")?.addEventListener("click", () => show($("profile-edit-form"), true));
+    $("cancel-profile-edit")?.addEventListener("click", () => show($("profile-edit-form"), false));
+    $("profile-edit-form")?.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser?.emailVerified || currentUser.uid !== uid) return toast("Only the verified profile owner can edit this profile.", "error");
+      const displayName = $("profile-display-name").value.trim();
+      const role = $("profile-role").value;
+      const bio = $("profile-bio").value.trim();
+      if (displayName.length < 2 || displayName.length > 60 || bio.length > 280 || !ROLE_LABELS[role]) return setStatus("profile-edit-status", "Check the display name, role and bio length.", "error");
+      const button = $("save-profile"); button.disabled = true; setStatus("profile-edit-status", "Saving profile…");
+      try {
+        await updateDoc(doc(db, "profiles", uid), { displayName, role, bio, updatedAt: serverTimestamp() });
+        try { await updateProfile(currentUser, { displayName }); } catch (authError) { console.warn("Auth display name did not update; public profile is saved.", authError); }
+        profileCache.delete(uid);
+        toast("Your profile has been updated.");
+        await loadMember();
+      } catch (error) { setStatus("profile-edit-status", friendlyError(error), "error"); button.disabled = false; }
+    });
+  } catch (error) { setStatus("member-status", friendlyError(error), "error"); }
+}
+
+// --------------------------- AUTHENTICATION ---------------------------
 function showLoginMode(mode) {
   const signup = mode === "signup";
   show($("signup-fields"), signup);
@@ -297,6 +539,17 @@ function showLoginMode(mode) {
   if ($("auth-submit")) $("auth-submit").innerHTML = signup ? "CREATE ACCOUNT <span>↗</span>" : "SIGN IN <span>↗</span>";
   if ($("auth-password")) $("auth-password").autocomplete = signup ? "new-password" : "current-password";
   show($("forgot-password"), !signup);
+}
+async function handleGoogleSignIn() {
+  const button = $("google-signin"); if (button) button.disabled = true;
+  setStatus("auth-status", "Opening Google sign-in…");
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const result = await signInWithPopup(auth, provider);
+    if (result.user.emailVerified) await ensureProfile(result.user);
+    location.href = safeNext();
+  } catch (error) { setStatus("auth-status", friendlyError(error), "error"); if (button) button.disabled = false; }
 }
 async function handleAuthForm(event) {
   event.preventDefault();
@@ -310,16 +563,14 @@ async function handleAuthForm(event) {
       if (password.length < 8) throw new Error("Use a password with at least eight characters.");
       const credential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(credential.user, { displayName });
-      await ensureProfile(credential.user, $("member-role").value);
       await sendEmailVerification(credential.user);
+      setStatus("auth-status", "Account created. Verify your email, then return and sign in to contribute.", "success");
       show($("verification-panel"), true);
-      setStatus("auth-status", "Account created. Verify your email before posting.", "success");
     } else {
       const credential = await signInWithEmailAndPassword(auth, email, password);
-      await reload(credential.user);
       if (!credential.user.emailVerified) {
         show($("verification-panel"), true);
-        setStatus("auth-status", "Your email is not verified yet. Check your inbox or resend the verification link.", "error");
+        setStatus("auth-status", "Please verify your email before contributing.", "error");
       } else {
         await ensureProfile(credential.user);
         location.href = safeNext();
@@ -328,35 +579,7 @@ async function handleAuthForm(event) {
   } catch (error) { setStatus("auth-status", friendlyError(error), "error"); }
   finally { button.disabled = false; }
 }
-async function handleGoogleSignIn() {
-  const button = $("google-signin"); if (button) button.disabled = true;
-  try {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    const result = await signInWithPopup(auth, provider);
-    await ensureProfile(result.user);
-    location.href = safeNext();
-  } catch (error) { setStatus("auth-status", friendlyError(error), "error"); }
-  finally { if (button) button.disabled = false; }
-}
-function friendlyError(error) {
-  const code = error?.code || "";
-  const messages = {
-    "permission-denied": "This action was blocked by the database security rules. Check that the supplied Firestore rules are deployed and that your email is verified.",
-    "auth/invalid-email": "Enter a valid email address.",
-    "auth/email-already-in-use": "An account already exists for this email. Try signing in instead.",
-    "auth/weak-password": "Choose a stronger password with at least eight characters.",
-    "auth/invalid-credential": "Email or password is incorrect.",
-    "auth/user-not-found": "No account was found for this email.",
-    "auth/wrong-password": "Email or password is incorrect.",
-    "auth/popup-closed-by-user": "The Google sign-in window was closed before finishing.",
-    "auth/unauthorized-domain": "This website domain is not authorised in Firebase Authentication settings. Add stratocrux-aviation.pages.dev to Authorized domains.",
-    "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase Authentication.",
-    "auth/too-many-requests": "Too many attempts. Please wait a while and try again."
-  };
-  return messages[code] || error?.message || "Something went wrong. Please try again.";
-}
-async function initLoginPage() {
+function initLoginPage() {
   showLoginMode("signin");
   $("tab-signin")?.addEventListener("click", () => showLoginMode("signin"));
   $("tab-signup")?.addEventListener("click", () => showLoginMode("signup"));
@@ -374,41 +597,59 @@ async function initLoginPage() {
     catch (error) { setStatus("auth-status", friendlyError(error), "error"); }
   });
 }
+function friendlyError(error) {
+  const code = error?.code || "";
+  const messages = {
+    "permission-denied": "This action was blocked by Firestore security rules. Confirm the latest StratoCrux community rules have been published and that your email is verified.",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/email-already-in-use": "An account already exists for this email. Try signing in instead.",
+    "auth/weak-password": "Choose a stronger password with at least eight characters.",
+    "auth/invalid-credential": "Email or password is incorrect.",
+    "auth/user-not-found": "No account was found for this email.",
+    "auth/wrong-password": "Email or password is incorrect.",
+    "auth/popup-closed-by-user": "The Google sign-in window was closed before finishing.",
+    "auth/unauthorized-domain": "This website domain is not authorised in Firebase Authentication settings. Add stratocrux-aviation.pages.dev to Authorized domains.",
+    "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase Authentication.",
+    "auth/too-many-requests": "Too many attempts. Please wait a while and try again.",
+    "failed-precondition": "A Firestore index or database setting is missing. Check the browser console for the details."
+  };
+  return messages[code] || error?.message || "Something went wrong. Please try again.";
+}
+
 function init() {
   if (!configReady) return configWarning();
-  if (!RECAPTCHA_ENTERPRISE_SITE_KEY || RECAPTCHA_ENTERPRISE_SITE_KEY.includes("PASTE_")) return appCheckConfigWarning();
-
+  if (!RECAPTCHA_ENTERPRISE_SITE_KEY || RECAPTCHA_ENTERPRISE_SITE_KEY.includes("PASTE_")) return appCheckWarning();
   const app = initializeApp(firebaseConfig);
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
     isTokenAutoRefreshEnabled: true
   });
-
-  // Initialize Firebase services only after App Check has been activated.
+  // App Check must be initialised before Auth and Firestore are used.
   auth = getAuth(app);
   db = getFirestore(app);
-  initCategoryControls();
   const page = document.body.dataset.page;
-  if (page === "login") initLoginPage();
-  if (page === "ask") $("ask-form")?.addEventListener("submit", handleAskSubmit);
-  if (page === "feed") {
-    $("search-input")?.addEventListener("input", renderFeed);
-    $("category-filter")?.addEventListener("change", renderFeed);
+  if (page === "feed") initFeedPage();
+  if (page === "composer") {
+    $("conversation-form")?.addEventListener("submit", handleConversationSubmit);
+    $("conversation-type")?.addEventListener("change", updateComposerType);
+    updateComposerType();
   }
+  if (page === "conversation") loadConversation();
+  if (page === "login") initLoginPage();
+  if (page === "members") { $("member-search")?.addEventListener("input", renderMembers); loadMembers(); }
+  if (page === "member") loadMember();
   onAuthStateChanged(auth, async user => {
     currentUser = user;
     renderAuthNav(user);
     if (user?.emailVerified) {
       try { await ensureProfile(user); } catch (error) { console.warn("Profile setup skipped", error); }
     }
-    if (page === "ask") showAskGate(user);
-    if (page === "question") {
-      const qid = new URLSearchParams(location.search).get("id");
-      if (qid && $("question-content")?.classList.contains("hidden") && !window.__questionStarted) {
-        window.__questionStarted = true; await loadQuestion();
-      } else if (qid && $("answers-section") && !$("answers-section").classList.contains("hidden")) renderAnswerComposer(qid);
+    if (page === "composer") showComposerGate(user);
+    if (page === "conversation" && currentConversation) {
+      await renderConversation(currentConversation);
+      await loadReplies(currentConversation.id);
     }
-    if (page === "feed" && !window.__feedStarted) { window.__feedStarted = true; await loadFeed(); }
+    if (page === "member") await loadMember();
     if (page === "login" && user?.emailVerified) show($("verification-panel"), false);
   });
 }

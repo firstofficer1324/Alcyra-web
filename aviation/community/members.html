@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover members and perspectives across the StratoCrux Aviation community.">
+  <meta name="theme-color" content="#081827"><title>Members | The Hangar</title>
+  <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="community.css">
+</head>
+<body data-page="members">
+  <header class="site-header"><a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
+    <nav class="main-nav"><a href="index.html">THE HANGAR</a><a href="index.html#topics">TOPICS</a><a class="active" href="members.html">MEMBERS</a><a href="../how-aircraft-fly.html">KNOWLEDGE LIBRARY</a></nav>
+    <div class="header-actions"><a class="sign-in-link" id="auth-nav" href="login.html">SIGN IN</a><a class="button button-small" href="ask.html">START A CONVERSATION ↗</a></div>
+  </header>
+  <main class="shell page-shell">
+    <a class="back-link" href="index.html">← BACK TO THE HANGAR</a>
+    <div class="page-intro"><p class="eyebrow">THE HANGAR / PEOPLE</p><h1>MEET THE <em>COMMUNITY.</em></h1><p>Discover the people sharing their questions, perspectives and knowledge across aviation.</p></div>
+    <label class="search-box member-search"><span aria-hidden="true">⌕</span><input id="member-search" type="search" placeholder="Search members or areas of interest…" aria-label="Search members"></label>
+    <div id="members-status" class="feed-status" role="status">Loading members…</div>
+    <div id="members-list" class="members-grid"></div>
+    <div id="members-empty" class="empty-state hidden"><div class="empty-icon">✳</div><h3>No members found</h3><p>Try a different name or search term.</p></div>
+  </main>
+  <footer class="site-footer"><a class="brand" href="../index.html"><img src="../assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a><span>THE HANGAR · AN AVIATION KNOWLEDGE NETWORK</span><span>© 2026 STRATOCRUX</span></footer>
+  <script type="module" src="community.js"></script>
+</body>
+</html>
