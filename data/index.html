@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="ui/stratocrux-theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="StratoCrux Data makes data skills practical and understandable through visual explanations, tools and real-world business problems.">
 <meta name="theme-color" content="#091516">
@@ -28,11 +29,12 @@ footer{border-top:1px solid var(--line);padding:25px max(24px,calc((100vw - 1160
 @media(max-width:760px){header{height:69px}nav{gap:13px}nav a:not(.nav-cta){display:none}.nav-cta{font-size:8px}.hero{grid-template-columns:1fr;padding:68px 0 60px;gap:0}.visual{height:340px;order:2}.visual-card{width:90%;height:270px}.manifesto-grid,.method-grid{grid-template-columns:1fr;gap:25px}.section-head{display:block}.section-head p{margin-top:17px}.pillar-grid,.example-grid{grid-template-columns:1fr}.pillar{min-height:235px}.manifesto,.pillars,.method,.examples{padding:65px 0}footer{flex-wrap:wrap;justify-content:flex-start}footer span:last-child{width:100%}}
 @media(max-width:420px){.wrap{width:calc(100% - 34px)}.brand{font-size:13px}.brand-logo{width:170px}.actions{align-items:flex-start;flex-direction:column;gap:16px}.visual{height:300px}.visual-card{padding:18px}.float-tag{font-size:8px}}
 </style>
+<link rel="stylesheet" href="ui/stratocrux-theme.css">
 </head>
 <body>
 <header>
 <a class="brand" href="index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a>
-<nav aria-label="Main navigation"><a href="#pillars">EXPLORE</a><a href="#approach">OUR APPROACH</a><a class="nav-cta" href="#examples">SEE WHAT'S POSSIBLE ↗</a></nav>
+<nav aria-label="Main navigation"><a href="#pillars">EXPLORE</a><a href="#approach">OUR APPROACH</a><a class="nav-cta" href="#examples">SEE WHAT'S POSSIBLE ↗</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">◐</span><span class="theme-toggle-label">Dark mode</span></button></nav>
 </header>
 <main>
 <section class="hero wrap">
