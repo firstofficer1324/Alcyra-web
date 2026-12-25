@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script src="ui/stratocrux-theme.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="StratoCrux is an independent knowledge platform making complex ideas clear through visual learning, thoughtful explanations and practical exploration.">
   <meta name="theme-color" content="#07131f">
@@ -30,22 +31,23 @@
     @media(max-width:760px){.topbar{height:70px}.topbar nav{gap:14px}.topbar nav a:not(.nav-cta){display:none}.nav-cta{padding:10px 11px;font-size:9px}.hero{grid-template-columns:1fr;padding:70px 0 60px;gap:0}.hero-art{height:330px;order:2}.hero-foot{font-size:8px}.statement-grid,.about-grid{grid-template-columns:1fr;gap:28px}.division-grid{grid-template-columns:1fr}.division{min-height:360px}.section-head{display:block}.section-note{margin-top:18px}.statement{padding:64px 0}.divisions{padding:70px 0}.about{padding:65px 0}footer{flex-wrap:wrap;justify-content:flex-start}footer span:last-child{width:100%}}
     @media(max-width:420px){.wrap{width:calc(100% - 34px)}.brand-logo{height:30px}.wordmark{font-size:15px}.hero-actions{align-items:flex-start;flex-direction:column;gap:17px}.hero-art{height:280px}.orb{width:260px}.division{padding:24px}.division-link{left:24px}.division h3{margin-top:54px}}
   </style>
+  <link rel="stylesheet" href="ui/stratocrux-theme.css">
 </head>
 <body>
   <header class="topbar">
     <a class="wordmark" href="index.html" aria-label="StratoCrux home"><img class="brand-logo" src="assets/brand/stratocrux-wordmark.svg" alt="StratoCrux"></a>
     <nav aria-label="Main navigation">
-      <a href="#divisions">DIVISIONS</a>
-      <a href="#about">ABOUT</a>
+      <a href="#divisions">Divisions</a>
+      <a href="#about">About</a>
       <a class="nav-cta" href="#divisions">EXPLORE STRATOCRUX ↗</a>
-    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">◐</span><span class="theme-toggle-label">Dark mode</span></button></nav>
   </header>
 
   <main>
     <section class="hero wrap">
       <div class="hero-copy">
         <p class="eyebrow"><span class="pulse"></span> AN INDEPENDENT KNOWLEDGE PLATFORM</p>
-        <h1>KNOWLEDGE,<br><em>MADE VISIBLE.</em></h1>
+        <h1>Knowledge,<br><em>made visible.</em></h1>
         <p class="hero-sub">StratoCrux is a home for curiosity. We explore complex subjects through clear explanations, visual thinking and ideas that make you see the world differently.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#divisions">EXPLORE OUR DIVISIONS <span>↗</span></a>

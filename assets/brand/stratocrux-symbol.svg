@@ -1,17 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">StratoCrux symbol</title>
-  <defs>
-    <linearGradient id="g" x1="18" y1="16" x2="110" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#8BD7F3"/>
-      <stop offset="1" stop-color="#4B9BCB"/>
-    </linearGradient>
-  </defs>
-  <g fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M15 91c18-12 34-18 49-18s31 6 49 18"/>
-    <path d="M23 105h82" opacity=".65"/>
-    <path d="M64 12v65" opacity=".9"/>
-    <path d="M64 25l8 27-8 27-8-27 8-27Z" fill="#0B1A29"/>
-    <path d="M39 52h50" opacity=".8"/>
-  </g>
-  <circle cx="64" cy="52" r="4" fill="#E8F4FA"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="85 125 350 190" role="img" aria-label="StratoCrux wing symbol"><g transform="translate(70 118) scale(4.8)"><path fill="#0C2344" fill-rule="evenodd" d="M 74 3
+C 60 5, 23 12, 5 15
+C 3.5 15.4, 9 18.2, 13 19
+L 43 17
+L 51 15
+L 52 16
+L 40 28
+L 41 29
+L 38 33
+L 33 32
+L 38 36
+L 38 39
+L 40 39
+Z
+M 43 20
+L 19 24
+L 26 28
+L 37 28
+Z"/></g></svg>
