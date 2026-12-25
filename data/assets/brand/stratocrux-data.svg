@@ -1,10 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 112" role="img" aria-labelledby="title">
-  <title id="title">STRATOCRUX DATA</title>
-  <g transform="translate(4 4) scale(.78)">
-    <path d="M15 91c18-12 34-18 49-18s31 6 49 18M23 105h82M64 12v65M39 52h50" fill="none" stroke="#74D7B0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M64 25l8 27-8 27-8-27 8-27Z" fill="#0B1A29" stroke="#74D7B0" stroke-width="3"/>
-    <circle cx="64" cy="52" r="4" fill="#E8F4FA"/>
-  </g>
-  <text x="112" y="61" fill="#F0F5F8" font-family="Manrope, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="2">STRATOCRUX</text>
-  <text x="116" y="91" fill="#74D7B0" font-family="DM Mono, monospace" font-size="16" letter-spacing="5">DATA</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 100" role="img" aria-labelledby="title"><title id="title">StratoCrux Data</title><svg x="0" y="9" width="116" height="64" viewBox="85 125 350 190"><g transform="translate(70 118) scale(4.8)"><path fill="#0C2344" fill-rule="evenodd" d="M 74 3
+C 60 5, 23 12, 5 15
+C 3.5 15.4, 9 18.2, 13 19
+L 43 17
+L 51 15
+L 52 16
+L 40 28
+L 41 29
+L 38 33
+L 33 32
+L 38 36
+L 38 39
+L 40 39
+Z
+M 43 20
+L 19 24
+L 26 28
+L 37 28
+Z"/></g></svg><text x="128" y="60" fill="#0C2344" font-family="Manrope,Arial,sans-serif" font-size="45" font-weight="700" letter-spacing="-1.5">StratoCrux</text><text x="128" y="82" fill="#55B891" font-family="Manrope,Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="4.4">DATA</text></svg>

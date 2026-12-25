@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script src="../../ui/stratocrux-theme.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Write and execute PostgreSQL queries in the StratoCrux SQL Lab. Practise with an original synthetic Commerce database directly in your browser.">
-  <meta name="theme-color" content="#091516">
+  <meta name="theme-color" content="#F7FAFC">
   <title>Interactive SQL Lab | StratoCrux Data</title>
   <link rel="icon" href="../../assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
@@ -17,11 +18,12 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
   <script defer src="app.js"></script>
+  <link rel="stylesheet" href="../../ui/stratocrux-theme.css">
 </head>
 <body>
 <header class="lab-header">
   <a class="brand" href="../../index.html" aria-label="StratoCrux Data home"><img class="brand-logo" src="../../assets/brand/stratocrux-data.svg" alt="StratoCrux Data"></a>
-  <nav aria-label="SQL Lab navigation"><a href="../index.html">SQL HUB</a><a href="../practice-lab/">PRACTICE LAB</a><a href="../../index.html">DATA HOME</a></nav>
+  <nav aria-label="SQL Lab navigation"><a href="../index.html">SQL hub</a><a href="../practice-lab/">Practice Lab</a><a href="../../index.html">Data home</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">◐</span><span class="theme-toggle-label">Dark mode</span></button></nav>
 </header>
 <main class="lab-shell">
   <section class="lab-intro">
