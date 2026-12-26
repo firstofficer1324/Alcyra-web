@@ -1,0 +1,9 @@
+STRATOCRUX FOOTER SOCIAL LINKS
+
+The parent homepage footer now includes restrained inline SVG social glyphs. They currently link to the Instagram and YouTube platform homepages because brand profile URLs were not supplied.
+
+When the official StratoCrux profiles are ready, edit the two href values in index.html inside footer .footer-social:
+- https://www.instagram.com/  -> official Instagram profile URL
+- https://www.youtube.com/     -> official YouTube channel URL
+
+No external icon libraries or additional assets are required.

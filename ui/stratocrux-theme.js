@@ -7,17 +7,13 @@
   document.documentElement.setAttribute("data-theme", initial);
 
   function updateBrandImages(theme) {
-    document.querySelectorAll("img[src]").forEach(function (img) {
-      var current = img.getAttribute("src");
+    document.querySelectorAll("img.brand-logo, img[data-theme-logo]").forEach(function (img) {
+      var current = img.getAttribute("src") || "";
       if (!current) return;
-      if (!img.dataset.themeLightSrc) {
-        var light = current.replace(/-dark(?=\.svg$)/, "");
-        var file = light.split("/").pop();
-        if (["stratocrux-symbol.svg", "stratocrux-aviation.svg", "stratocrux-data.svg", "stratocrux-wordmark.svg"].indexOf(file) === -1) return;
-        img.dataset.themeLightSrc = light;
-        img.dataset.themeDarkSrc = light.replace(/\.svg$/, "-dark.svg");
-      }
-      img.setAttribute("src", theme === "dark" ? img.dataset.themeDarkSrc : img.dataset.themeLightSrc);
+      var light = img.getAttribute("data-theme-light-src") || current.replace(/-dark(?=\.svg$)/, "");
+      var dark = img.getAttribute("data-theme-dark-src") || light.replace(/\.svg$/, "-dark.svg");
+      img.setAttribute("src", theme === "dark" ? dark : light);
+      img.setAttribute("data-active-theme-logo", theme);
     });
   }
 
