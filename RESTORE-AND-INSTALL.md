@@ -12,6 +12,9 @@ This archive contains the complete website project, including The Hangar, Fireba
 
 ## Important fixes included
 
+- Expanded the Aviation homepage with original animated flight-scene artwork, illustrated aviation disciplines, a flight-phase timeline, a featured explainer, and a stronger Hangar/community section.
+- Added an Instagram follow panel on Aviation and connected the live `@stratocrux` profile in the parent footer.
+
 - Restored a prominent route to **The Hangar** from the Aviation homepage navigation and a dedicated homepage feature panel.
 - Preserved the complete Hangar pages, styling, Firebase configuration, community JavaScript, and Firestore rules.
 - Added the missing `data/ui/` theme files and connected them to the Data homepage so the modern UI and light/dark theme apply there too.
