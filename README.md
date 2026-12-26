@@ -1,54 +1,31 @@
-# StratoCrux Interactive SQL Lab v1
+# StratoCrux Website
 
+StratoCrux is a multi-division learning platform with Aviation, The Hangar community, and Data/SQL learning experiences. The project is a static website hosted on Cloudflare Pages, with Firebase Authentication and Firestore supporting community accounts and content.
 
-A browser-based PostgreSQL sandbox for the StratoCrux Data learning track.
+## Main areas
 
-## What is included
+- `/` — StratoCrux parent homepage.
+- `/aviation/` — Aviation learning and Aircraft Basics.
+- `/aviation/community/` — The Hangar community.
+- `/data/` — Data learning hub, SQL lessons, Practice Lab and interactive SQL Lab.
+- `/legal/` — Privacy, Terms, Community Guidelines, Disclaimers and Reports & Grievance.
 
-- SQL editor with syntax highlighting and line numbers.
-- PostgreSQL execution using PGlite in a dedicated browser Web Worker.
-- Results grid for SELECT queries and status messages for data changes / DDL.
-- Database Explorer with 12 tables grouped into three original synthetic data domains.
-- Starter queries for Commerce, Media and Marketing.
-- Reset button to restore the original datasets.
-- Updated SQL hub, Database Fundamentals page, all eight SQL lesson pages and the guided Practice Lab page with links into the editor.
+## Admin Console
 
-## The three original datasets
+The Admin Console can manage Firebase Authentication members, edit public member profiles, suspend/reactivate accounts, remove accounts, edit/delete Hangar conversations, review private Hangar reports, manage website form submissions, and inspect an admin audit trail.
 
-All data is fictional and generated specifically for StratoCrux. No third-party or public dataset is used.
+The admin interface is a separate Windows desktop application. This website repository contains the protected `/api/admin` backend only; no dashboard page is served on the public site. The `/api/admin` route is a server-side API endpoint, not a browser dashboard, and requires a valid Firebase ID token plus a server-side UID allowlist. Start with [ADMIN-DASHBOARD-SETUP.md](ADMIN-DASHBOARD-SETUP.md). Do not commit service-account keys or local `.dev.vars` files.
 
-- Commerce: customers, categories, products, orders, order_items, payments.
-- Media: viewers, titles, watch_history.
-- Marketing: campaigns, contacts, campaign_touches.
+The root `_routes.json` limits Pages Function invocation to `/api/*`, leaving the rest of the site on the static Pages delivery path. See [Cloudflare Pages Functions routing](https://developers.cloudflare.com/pages/functions/routing/).
 
-Together these make 12 tables in one in-browser PostgreSQL database.
+## Deploy
 
-## Deployment
+The project uses Cloudflare Pages Git integration. Commit and push the project files to the connected repository. Configure the Cloudflare backend settings listed in `ADMIN-DASHBOARD-SETUP.md` before using the desktop Admin app. Publish the updated `aviation/firebase/firestore.rules` in Firebase Console as a separate step.
 
-Merge the contents of this ZIP into the existing repository. Do not replace the entire `data` folder or `data/sql` folder. Preserve the brand assets and the existing `data/sql/practice-lab/datasets/` directory.
+## Important security notes
 
-Commit and push to `main`. The existing `stratocrux-data` Cloudflare Pages project should automatically deploy the changes because they are under `data/`.
-
-After deployment, open:
-
-`https://stratocrux-data.pages.dev/sql/sql-lab/`
-
-## Runtime dependencies
-
-- PGlite `0.6.3`, loaded from jsDelivr.
-- CodeMirror `5.65.16`, loaded from cdnjs.
-
-The first visit requires internet access to load these browser libraries and the WebAssembly engine. The SQL engine runs in the learner's browser through a Web Worker. Queries are not sent to a StratoCrux application server.
-
-## Sandbox behaviour
-
-- SQL dialect: PostgreSQL.
-- The database is temporary and starts in memory. Refreshing the page restores all original datasets.
-- The Reset Database button rebuilds the original sample database.
-- Statement timeout is set to 8 seconds; result display is capped at the first 100 rows per result set.
-- A small set of administrative/file commands is blocked. Normal queries and learning-oriented DDL/DML are supported.
-- The first version supports query execution, table browsing, starter queries and reset. Automated answer checking, per-exercise scoring and query history are not included yet; these can be added next.
-
-## Package contents
-
-The ZIP contains only the new SQL Lab folder and the existing SQL pages that need updates. It is designed to be merged into the current `stratocrux-web` repository, not to replace the full repository.
+- Never put `FIREBASE_SERVICE_ACCOUNT_JSON` in browser code, HTML, Git or a public environment file.
+- Keep `ADMIN_UIDS` restricted to trusted, verified administrator accounts.
+- Website grievance submissions are stored in the private `websiteSubmissions` collection and notified by FormSubmit once `legal/legal-config.js` has a configured contact inbox and FormSubmit activation is complete.
+- Hangar reports and website form submissions are readable only through the allowlisted admin backend.
+- Test every destructive admin action on disposable records before using it on real members or conversations.

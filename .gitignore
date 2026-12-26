@@ -1,0 +1,8 @@
+# Local secrets. Never commit service-account keys or local runtime variables.
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+service-account*.json
+*-service-account*.json
+functions/.env*

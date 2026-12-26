@@ -16,7 +16,7 @@ Use an inbox that is checked regularly, has multi-factor authentication enabled,
 
 ## Activate form delivery
 
-The form uses FormSubmit.co to send reports to the configured inbox. It does not need a custom domain or a separate backend.
+The form uses two delivery paths: (1) the Cloudflare Pages Function stores the report in Firestore collection `websiteSubmissions` so it appears in the separate StratoCrux Admin desktop app, and (2) FormSubmit.co sends an email notification to the configured inbox. The dashboard is the durable moderation queue; email is the notification channel.
 
 1. Add `contactEmail` in `legal/legal-config.js`.
 2. Deploy the updated website. The form will become enabled automatically.
@@ -28,7 +28,7 @@ Until the contact inbox is set and FormSubmit activation is complete, the form i
 
 ## Privacy and operational cautions
 
-- FormSubmit is an external form-delivery provider. The form data is sent to it so it can deliver the submission by email. Its privacy terms are linked from the Privacy Policy.
+- FormSubmit is an external email-delivery provider. The form data is also stored in Firestore for the admin inbox. Its privacy terms are linked from the Privacy Policy.
 - FormSubmit's current documentation says it retains form submissions in its submission archive for 30 days. The receiving mailbox and its backups have their own retention rules.
 - The address is used in the client-side form configuration and can be discovered from the website source. FormSubmit documents an opaque endpoint option after activation; consider switching to that if the raw email begins receiving spam.
 - Do not encourage users to send passwords, government identity numbers, intimate images, financial details or unnecessary sensitive information through this form. The form intentionally has no file upload.
@@ -38,3 +38,8 @@ Until the contact inbox is set and FormSubmit activation is complete, the form i
 ## Legal disclosure note
 
 The website does not request or display a founder's personal name, operator name, postal address or governing city. This is a presentation/configuration choice, not confirmation that those details are never legally required. Because The Hangar hosts user-generated content, obtain advice on whether StratoCrux is an intermediary subject to a requirement to publish a designated Grievance Officer's name and contact details. The officer, if required, can be a responsible person other than the founder. A contact email alone may not satisfy that statutory disclosure.
+
+
+## Admin dashboard
+
+See `ADMIN-DASHBOARD-SETUP.md` to deploy the Cloudflare Pages Functions and connect the private desktop admin inbox. Website form submissions are stored in `websiteSubmissions`; signed-in Hangar reports remain in `reports`. Neither collection is readable by ordinary website members.
