@@ -42,3 +42,8 @@ This keeps public reads open while restricting account-based writes to accounts 
 - Test public reading without an account on Aviation lessons and Hangar conversation pages.
 - The 18+ control is a self-declaration, not reliable age verification. Do not describe it as identity verification.
 - Obtain Indian technology/privacy legal review before publication. This implementation is not a legal opinion or guarantee of compliance.
+
+
+## 26 December 2026 — Admin Console and privacy notice v1.4
+
+Added Cloudflare Pages Function-based administrator tools, private website-form storage, admin audit logging and corresponding privacy disclosures. Hangar members will be asked to accept Privacy Notice version `2026-12-26-v5` on their next sign-in.

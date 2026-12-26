@@ -31,3 +31,11 @@ After deploying, test:
 - Light and dark mode on Parent, Aviation, The Hangar, and Data pages.
 
 The `.git` directory is excluded intentionally so this package can replace the working project files without overwriting local Git history or branch metadata.
+
+## Admin Console setup (new)
+
+The full project now includes the protected Admin API under `/functions/api/`. The Admin interface is a separate Windows desktop app and is not hosted as a public website page.
+
+Before using it, follow **`ADMIN-DASHBOARD-SETUP.md`**. You must configure the dedicated Google service account as a Cloudflare encrypted Secret, add the administrator Firebase UID to `ADMIN_UIDS`, configure `ADMIN_ALLOWED_ORIGINS=app://localhost` (and keep `ALLOWED_ORIGINS` for the website form), then redeploy, and publish the updated `aviation/firebase/firestore.rules` separately in Firebase Console. The service-account JSON is not included in this archive.
+
+The root `_routes.json` ensures Pages Functions run only for `/api/*` requests; ordinary website pages remain static.

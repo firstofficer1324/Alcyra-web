@@ -10,8 +10,10 @@ service cloud.firestore {
       return signedIn()
         && exists(consentPath)
         && get(consentPath).data.termsVersion == '2026-12-26-v3'
-        && get(consentPath).data.privacyVersion == '2026-12-26-v3'
-        && get(consentPath).data.ageConfirmed18 == true;
+        && get(consentPath).data.privacyVersion == '2026-12-26-v5'
+        && get(consentPath).data.ageConfirmed18 == true
+        // Admin-managed access flag. Members cannot set or clear this field.
+        && !('adminDisabled' in get(consentPath).data && get(consentPath).data.adminDisabled == true);
     }
 
     function verifiedMember() {
@@ -143,7 +145,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['termsVersion', 'privacyVersion', 'ageConfirmed18', 'method', 'acceptedAt'])
         && request.resource.data.keys().hasAll(['termsVersion', 'privacyVersion', 'ageConfirmed18', 'method', 'acceptedAt'])
         && request.resource.data.termsVersion == '2026-12-26-v3'
-        && request.resource.data.privacyVersion == '2026-12-26-v3'
+        && request.resource.data.privacyVersion == '2026-12-26-v5'
         && request.resource.data.ageConfirmed18 == true
         && request.resource.data.method in ['email', 'google']
         && request.resource.data.acceptedAt == request.time;
@@ -303,6 +305,16 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
 
       allow read, update, delete: if false;
+    }
+
+    // Admin inbox and audit records are accessed only through the authenticated
+    // Cloudflare Pages Function using a server-side Google service account.
+    match /websiteSubmissions/{submissionId} {
+      allow read, write: if false;
+    }
+
+    match /adminAuditLogs/{logId} {
+      allow read, write: if false;
     }
   }
 }

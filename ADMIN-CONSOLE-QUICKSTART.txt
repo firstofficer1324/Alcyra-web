@@ -1,0 +1,12 @@
+STRATOCRUX ADMIN DESKTOP - QUICK START
+
+The dashboard runs as a separate Windows desktop app. The public website does not contain an /admin/ page.
+
+1. Deploy this website repository so Cloudflare publishes the protected /api/admin function.
+2. Configure FIREBASE_SERVICE_ACCOUNT_JSON (Secret), ADMIN_UIDS (Variable), ADMIN_ALLOWED_ORIGINS=app://localhost (Variable), and ALLOWED_ORIGINS for the public site form endpoint in Cloudflare.
+3. Publish aviation/firebase/firestore.rules separately in Firebase Console.
+4. Build the Windows app from the separate stratocrux-admin-desktop folder by double-clicking BUILD-WINDOWS.bat.
+5. Install StratoCrux Admin and sign in with the allowlisted Firebase admin account.
+
+Never copy the service-account JSON into the desktop application or Git repository.
+See ADMIN-DASHBOARD-SETUP.md and the desktop app README for full instructions.
