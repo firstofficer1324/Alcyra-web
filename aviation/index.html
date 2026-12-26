@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script src="ui/stratocrux-theme.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the science, systems and engineering behind flight with StratoCrux Aviation. Discover visual explainers, flight science and a community of curious aviation minds.">
+  <meta name="description" content="Start with aircraft basics through clear visual explainers, beginner-friendly guides and the StratoCrux aviation community.">
   <meta name="theme-color" content="#F6F9FC">
   <title>STRATOCRUX AVIATION | Flight, explained.</title>
   <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
@@ -15,13 +15,16 @@
   <link rel="stylesheet" href="aviation-home.css">
 </head>
 <body class="aviation-home">
-  <header class="topbar">
-    <a class="brand" href="index.html" aria-label="StratoCrux Aviation home"><img class="brand-logo" src="assets/brand/stratocrux-aviation.svg" alt="StratoCrux Aviation"></a>
+  <header class="topbar av-topbar">
+    <a class="av-brand-lockup" href="index.html" aria-label="StratoCrux Aviation home">
+      <img class="av-brand-symbol" src="assets/brand/stratocrux-symbol.svg" alt="">
+      <span class="av-brand-name">StratoCrux<small>AVIATION</small></span>
+    </a>
     <nav aria-label="Main navigation">
       <a href="#explore">Explore</a>
       <a href="#flight-path">Flight path</a>
       <a href="how-aircraft-fly.html">Explainer</a>
-      <a class="nav-cta" href="community/">THE HANGAR ↗</a>
+      <a class="nav-cta" href="community/">The Hangar <span aria-hidden="true">↗</span></a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">◐</span><span class="theme-toggle-label">Dark mode</span></button>
     </nav>
   </header>
@@ -33,7 +36,7 @@
         <div class="av-hero-copy" data-reveal>
           <p class="av-kicker"><span class="av-live-dot"></span> STRATOCRUX / DIVISION 001 <span class="av-kicker-divider">•</span> THE SCIENCE OF FLIGHT</p>
           <h1>Flight is more<br>than <em>getting airborne.</em></h1>
-          <p class="av-hero-lead">It is physics in motion. Systems working in concert. Decisions made in a changing atmosphere. Explore the ideas that make aviation one of engineering's most fascinating disciplines.</p>
+          <p class="av-hero-lead">Flight begins with a few simple ideas: a wing meeting the air, forces working together and an aircraft moving through the sky. Start with the basics and follow your curiosity from there.</p>
           <div class="av-hero-actions">
             <a class="av-button av-button-primary" href="#explore">EXPLORE THE WORLD OF FLIGHT <span aria-hidden="true">↗</span></a>
             <a class="av-text-link" href="community/">MEET THE COMMUNITY <span aria-hidden="true">↗</span></a>
@@ -77,7 +80,7 @@
       <div class="av-wrap av-intro-grid">
         <div data-reveal><p class="av-section-index">01 / THE BIG PICTURE</p><h2>One aircraft.<br><em>A thousand ideas.</em></h2></div>
         <div class="av-intro-copy" data-reveal>
-          <p class="av-lead">A flight may look effortless from the ground. Behind it is a connected world of forces, machines, weather, people and procedures.</p>
+          <p class="av-lead">A flight may look effortless from the ground. Behind it is a story of movement, balance, design and human skill.</p>
           <p>StratoCrux Aviation makes that world easier to explore. We take complex ideas apart, make the invisible visible, and bring the pieces back together so the bigger picture makes sense.</p>
           <div class="av-force-strip" aria-label="The four forces of flight">
             <div><span class="av-force-symbol">↑</span><b>Lift</b><small>Upward force</small></div>
@@ -92,54 +95,29 @@
     <section class="av-explore-section" id="explore">
       <div class="av-wrap">
         <div class="av-section-heading" data-reveal>
-          <div><p class="av-section-index">02 / EXPLORE THE DISCIPLINES</p><h2>Look closer.<br><em>Find your altitude.</em></h2></div>
-          <p>Flight is an intersection of disciplines. Choose a starting point, follow the connections, and keep asking what makes it work.</p>
+          <div><p class="av-section-index">02 / START WITH THE BASICS</p><h2>Every flight starts<br><em>with the basics.</em></h2></div>
+          <p>No technical background needed. Start with one simple question: how does an aircraft fly? We will build the picture one idea at a time.</p>
         </div>
         <div class="av-discipline-grid">
-          <a class="av-discipline-card av-card-aero" href="how-aircraft-fly.html" data-reveal>
-            <div class="av-card-head"><span>FIELD / 001</span><span class="av-card-arrow">↗</span></div>
-            <svg class="av-card-visual" viewBox="0 0 480 190" role="img" aria-label="Airflow streamlines passing over a wing">
-              <g fill="none" stroke="#62A6CE" stroke-width="2" opacity=".7"><path d="M10 45C125 12 300 16 470 4"/><path d="M5 78C125 44 315 46 475 39"/><path d="M0 112C130 89 320 87 480 85"/><path d="M0 148C135 133 320 128 480 132"/></g>
-              <path d="M74 111C176 55 320 57 408 81C428 87 430 96 407 104C310 143 178 156 74 111Z" fill="#C7DCE7" stroke="#FFFFFF" stroke-width="2"/>
-              <path d="M240 66V20m0 0-8 12m8-12 8 12" stroke="#D6A46B" stroke-width="3" fill="none"/>
-            </svg>
-            <h3>Aerodynamics</h3><p>Lift, drag, stability and control. Understand how air and aircraft interact.</p>
-            <div class="av-card-bottom"><span>START WITH THE FOUR FORCES</span><span>01</span></div>
-          </a>
-          <a class="av-discipline-card av-card-systems" href="community/" data-reveal>
-            <div class="av-card-head"><span>FIELD / 002</span><span class="av-card-arrow">↗</span></div>
-            <svg class="av-card-visual" viewBox="0 0 480 190" role="img" aria-label="Stylised jet engine cross-section">
-              <defs><linearGradient id="engineShade" x1="0" x2="1"><stop stop-color="#8FB4C8"/><stop offset="1" stop-color="#D8E6ED"/></linearGradient></defs>
-              <ellipse cx="240" cy="94" rx="150" ry="72" fill="none" stroke="#62A6CE" stroke-width="2" stroke-dasharray="5 8"/>
-              <path d="M104 60H365Q394 60 408 94Q394 128 365 128H104Q86 94 104 60Z" fill="url(#engineShade)" stroke="#F9FCFD" stroke-width="2"/>
-              <ellipse cx="142" cy="94" rx="42" ry="51" fill="#173D5B" stroke="#74B8D9" stroke-width="3"/>
-              <g stroke="#B7D5E3" stroke-width="7" stroke-linecap="round"><path d="M142 55V133M102 94H182M114 66L170 122M170 66L114 122"/></g>
-              <path d="M191 70H360M191 94H360M191 118H360" stroke="#7397AB" stroke-width="3" opacity=".75"/>
-              <path d="M418 94h48m0 0-11-8m11 8-11 8" stroke="#D6A46B" stroke-width="3" fill="none"/>
-            </svg>
-            <h3>Aircraft systems</h3><p>Engines, flight controls, hydraulics and electrics. Explore the machine behind the motion.</p>
-            <div class="av-card-bottom"><span>DISCUSS IN THE HANGAR</span><span>02</span></div>
-          </a>
-          <a class="av-discipline-card av-card-weather" href="community/" data-reveal>
-            <div class="av-card-head"><span>FIELD / 003</span><span class="av-card-arrow">↗</span></div>
-            <svg class="av-card-visual" viewBox="0 0 480 190" role="img" aria-label="Cloud, rain and atmospheric pressure illustration">
-              <path d="M115 118C75 118 63 89 80 65C95 44 119 45 138 54C153 19 204 12 231 42C248 60 247 78 243 88C278 64 319 76 328 105C337 134 313 151 281 151H119" fill="#C5DDE8" stroke="#FFFFFF" stroke-width="2"/>
-              <g stroke="#62A6CE" stroke-width="4" stroke-linecap="round"><path d="M140 137l-10 30M195 137l-10 30M250 137l-10 30M305 137l-10 30"/></g>
-              <path d="M355 42c25 15 34 37 34 59s-9 44-34 59M382 29c36 21 50 46 50 72s-14 51-50 72" fill="none" stroke="#D6A46B" stroke-width="2" stroke-dasharray="5 6"/>
-            </svg>
-            <h3>Meteorology</h3><p>Clouds, pressure, wind and turbulence. Read the atmosphere that aircraft move through.</p>
-            <div class="av-card-bottom"><span>DISCUSS IN THE HANGAR</span><span>03</span></div>
-          </a>
-          <a class="av-discipline-card av-card-nav" href="community/" data-reveal>
-            <div class="av-card-head"><span>FIELD / 004</span><span class="av-card-arrow">↗</span></div>
-            <svg class="av-card-visual" viewBox="0 0 480 190" role="img" aria-label="Navigation compass and route markers">
-              <circle cx="235" cy="95" r="72" fill="none" stroke="#62A6CE" stroke-width="2"/><circle cx="235" cy="95" r="53" fill="none" stroke="#62A6CE" opacity=".45" stroke-dasharray="3 7"/>
-              <path d="M235 12V178M152 95H318" stroke="#62A6CE" opacity=".25" stroke-width="1.5"/>
-              <path d="M235 36L259 93L235 154L211 93Z" fill="#C7DCE7" stroke="#FFFFFF" stroke-width="2"/><path d="M235 36L235 154" stroke="#D6A46B" stroke-width="3"/>
-              <circle cx="235" cy="95" r="7" fill="#D6A46B"/><g fill="#7490A3" font-family="monospace" font-size="12"><text x="230" y="10">N</text><text x="324" y="99">E</text><text x="230" y="188">S</text><text x="139" y="99">W</text></g>
-            </svg>
-            <h3>Navigation & operations</h3><p>Routes, procedures and coordination. See how a flight fits into a larger aviation system.</p>
-            <div class="av-card-bottom"><span>DISCUSS IN THE HANGAR</span><span>04</span></div>
+          <a class="av-discipline-card av-card-basics" href="how-aircraft-fly.html" data-reveal>
+            <div class="av-basics-art">
+              <div class="av-card-head"><span>START HERE / 001</span><span class="av-card-arrow">↗</span></div>
+              <svg class="av-card-visual" viewBox="0 0 560 250" role="img" aria-label="A wing with airflow moving around it and an upward lift arrow">
+                <defs><linearGradient id="basicsWing" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#E8F3F8"/><stop offset="1" stop-color="#9FC2D4"/></linearGradient></defs>
+                <g fill="none" stroke="#62A6CE" stroke-width="2" opacity=".78"><path d="M20 55C145 12 360 19 535 12"/><path d="M10 96C150 55 360 62 545 55"/><path d="M4 145C150 119 365 116 550 119"/><path d="M10 190C155 174 370 169 545 179"/></g>
+                <path d="M82 137C190 67 370 69 469 106C490 114 492 126 466 137C357 188 189 202 82 137Z" fill="url(#basicsWing)" stroke="#FFFFFF" stroke-width="2.5"/>
+                <path d="M280 95V28m0 0-10 14m10-14 10 14" stroke="#D6A46B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <text x="298" y="36" fill="#D6A46B" font-size="13" font-family="'DM Mono',monospace" letter-spacing="1.4">LIFT</text>
+              </svg>
+              <div class="av-basics-art-note"><span>THE WING</span><span>AIR IN MOTION</span></div>
+            </div>
+            <div class="av-basics-copy">
+              <div class="av-card-head"><span>YOUR FIRST FLIGHT CONCEPT</span><span>01</span></div>
+              <h3>Aircraft basics</h3>
+              <p>Discover how wings interact with air, what keeps an aircraft moving, and how four simple forces shape every flight.</p>
+              <div class="av-basics-points"><span>How wings create lift</span><span>What moves an aircraft forward</span><span>How balance and control work</span></div>
+              <div class="av-card-bottom"><span>START WITH HOW AIRCRAFT FLY</span><span>EXPLORE ↗</span></div>
+            </div>
           </a>
         </div>
       </div>
@@ -148,16 +126,16 @@
     <section class="av-flightpath" id="flight-path">
       <div class="av-wrap">
         <div class="av-section-heading av-flightpath-heading" data-reveal>
-          <div><p class="av-section-index">03 / ONE FLIGHT, MANY SYSTEMS</p><h2>From runway<br><em>to open sky.</em></h2></div>
-          <p>A flight is not a single event. It is a sequence of connected phases, each with its own demands, checks and decisions.</p>
+          <div><p class="av-section-index">03 / FOLLOW A FLIGHT</p><h2>From runway<br><em>to open sky.</em></h2></div>
+          <p>A flight unfolds in a few clear stages. Follow the journey from the runway to the sky, then back home again.</p>
         </div>
         <div class="av-timeline" data-reveal>
           <div class="av-timeline-track"><span class="av-timeline-progress"></span><span class="av-timeline-plane">✈</span></div>
           <div class="av-phase-grid">
-            <article class="av-phase"><span class="av-phase-no">01</span><div class="av-phase-icon">⌖</div><h3>Prepare</h3><p>Weather, aircraft condition, route and performance come together before departure.</p><small>PLANNING / CHECKS</small></article>
-            <article class="av-phase"><span class="av-phase-no">02</span><div class="av-phase-icon">↗</div><h3>Take off</h3><p>Thrust builds, speed increases and the aircraft transitions from ground to flight.</p><small>ENERGY / LIFT</small></article>
-            <article class="av-phase"><span class="av-phase-no">03</span><div class="av-phase-icon">⌁</div><h3>Climb & cruise</h3><p>Aircraft systems, navigation and changing conditions work in a coordinated rhythm.</p><small>CONTROL / AWARENESS</small></article>
-            <article class="av-phase"><span class="av-phase-no">04</span><div class="av-phase-icon">⌄</div><h3>Approach & land</h3><p>Configuration, judgement and precise energy management bring the flight back to earth.</p><small>PRECISION / PROCEDURE</small></article>
+            <article class="av-phase"><span class="av-phase-no">01</span><div class="av-phase-icon">⌖</div><h3>Prepare</h3><p>The crew checks the aircraft, reviews the plan and makes sure everything is ready to go.</p><small>GETTING READY</small></article>
+            <article class="av-phase"><span class="av-phase-no">02</span><div class="av-phase-icon">↗</div><h3>Take off</h3><p>The engines push the aircraft forward until the wings can support it in the air.</p><small>SPEED / LIFT</small></article>
+            <article class="av-phase"><span class="av-phase-no">03</span><div class="av-phase-icon">⌁</div><h3>Climb & cruise</h3><p>The aircraft reaches its cruising height and settles into a steady journey.</p><small>UP / LEVEL</small></article>
+            <article class="av-phase"><span class="av-phase-no">04</span><div class="av-phase-icon">⌄</div><h3>Approach & land</h3><p>The aircraft slows down, lines up with the runway and returns safely to the ground.</p><small>SLOW / LAND</small></article>
           </div>
         </div>
       </div>
@@ -182,7 +160,7 @@
           <p>Four forces shape every flight: lift, weight, thrust and drag. But how do they interact? What changes when an aircraft climbs, turns or slows down?</p>
           <p>Start with the fundamentals, then follow the connections between airflow, aircraft design and control.</p>
           <a class="av-button av-button-primary" href="how-aircraft-fly.html">READ THE EXPLAINER <span aria-hidden="true">↗</span></a>
-          <div class="av-feature-meta"><span>FOUNDATION / AERODYNAMICS</span><span>VISUAL GUIDE</span></div>
+          <div class="av-feature-meta"><span>FOUNDATION / AIRCRAFT BASICS</span><span>VISUAL GUIDE</span></div>
         </div>
       </div>
     </section>
