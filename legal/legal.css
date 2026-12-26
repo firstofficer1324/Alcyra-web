@@ -50,3 +50,28 @@
 .sc-legal-global a:hover{color:var(--legal-accent);text-decoration:underline}
 .legal-tag{display:inline-block;background:var(--legal-bg);border:1px solid var(--legal-line);padding:5px 9px;border-radius:99px;font:500 10px "DM Mono",monospace;color:var(--legal-muted)}
 @media(max-width:780px){.legal-header-inner{align-items:flex-start;flex-direction:column;padding:16px 0}.legal-nav{gap:12px}.legal-content{grid-template-columns:1fr;gap:24px}.legal-toc{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.legal-toc strong{grid-column:1/-1;margin-bottom:8px}.legal-hero{padding:48px 0 34px}.legal-grid{grid-template-columns:1fr}.legal-article h2{font-size:22px}}
+
+/* Report / grievance form */
+.legal-report-form{display:grid;gap:18px;padding:24px;border:1px solid var(--legal-line);border-radius:18px;background:var(--legal-card);margin:22px 0 12px;box-shadow:0 14px 36px rgba(12,34,54,.06)}
+.legal-report-form label{display:grid;gap:8px;font-size:13px;font-weight:700;color:var(--legal-ink)}
+.legal-report-form label>span{font:500 10px "DM Mono",monospace;letter-spacing:.05em;color:var(--legal-muted);text-transform:uppercase}
+.legal-report-form input:not([type=checkbox]),.legal-report-form select,.legal-report-form textarea{box-sizing:border-box;width:100%;border:1px solid var(--legal-line);border-radius:10px;padding:13px 14px;background:var(--legal-bg);color:var(--legal-ink);font:500 14px/1.5 Manrope,system-ui,sans-serif;outline:none}
+.legal-report-form input::placeholder,.legal-report-form textarea::placeholder{color:var(--legal-muted);opacity:.8}
+.legal-report-form input:focus,.legal-report-form select:focus,.legal-report-form textarea:focus{border-color:var(--legal-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--legal-accent) 17%,transparent)}
+.legal-report-form textarea{resize:vertical;min-height:150px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-consent{display:flex!important;align-items:flex-start;gap:10px!important;font-weight:500!important;line-height:1.65}
+.form-consent input{margin-top:3px;accent-color:var(--legal-accent)}
+.form-consent span{font:500 12px/1.65 Manrope,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.legal-report-form button{justify-self:start;border:0;border-radius:999px;background:var(--legal-ink);color:var(--legal-bg);padding:13px 22px;font:800 12px Manrope,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.legal-report-form button:disabled{opacity:.48;cursor:not-allowed}
+.form-privacy-note{margin:0;color:var(--legal-muted);font-size:11px;line-height:1.7}
+.form-setup-notice{display:grid;gap:6px;margin:20px 0;padding:16px 18px;border:1px solid var(--legal-line);border-left:3px solid var(--legal-accent);border-radius:12px;background:var(--legal-card);color:var(--legal-muted);font-size:13px;line-height:1.7}
+.form-setup-notice strong{color:var(--legal-ink)}
+.form-setup-notice[hidden]{display:none}
+.form-status{padding:14px 16px;border-radius:10px;font-size:13px;line-height:1.65}
+.form-status.is-pending{background:var(--legal-warn-bg);color:var(--legal-warn-ink)}
+.form-status.is-success{background:#eaf7ef;color:#14532d}
+.form-status.is-error{background:#fff0f0;color:#8b1e1e}
+.form-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
+@media(max-width:640px){.legal-report-form{padding:16px}.form-row{grid-template-columns:1fr}}

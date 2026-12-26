@@ -2,18 +2,13 @@
 
 **This is an operator checklist, not a legal opinion. Complete it before presenting the legal centre as final or opening the community widely.**
 
-## 1. Fill the operator details
+## 1. Configure one contact inbox
 
-Edit `legal/legal-config.js` and replace every `[REQUIRED: ...]` value with accurate details:
+Edit `legal/legal-config.js` and add one monitored `contactEmail` address. The same inbox receives Reports & Grievance form submissions and is the contact route for privacy requests, account concerns, content reports, rights-related complaints and legal correspondence.
 
-- Full legal name of the individual or registered entity that operates StratoCrux. Do not use only the brand name if the brand is not itself a legal entity.
-- Full postal address for legal notices.
-- A monitored privacy email address.
-- The actual person designated as Grievance Officer and their monitored email.
-- A monitored copyright contact email.
-- The city/state used for the governing-jurisdiction clause, after legal review.
+Test the form-delivery provider's first-use activation and confirm that test reports arrive. Keep the inbox monitored and protected with multi-factor authentication. The public website does not currently display a founder name, operator name, postal address or governing city.
 
-Do not deploy the legal pages while the warning panel is visible or the config still contains placeholders. Do not use an Instagram DM as the only privacy or legal complaint route.
+Do not use an Instagram DM as the only privacy or legal complaint route.
 
 ## 2. Review legal applicability with Indian counsel
 
@@ -72,17 +67,17 @@ If IT Rules intermediary duties apply, deliver the required simple user notice a
 - No payment processor or newsletter is present in the reviewed source. Before launching payments, subscriptions, digital downloads or email marketing, add appropriate billing/refund, tax, consumer, cancellation and marketing-consent disclosures.
 - No analytics or advertising tracker was found in the reviewed source. If analytics, ad pixels, embedded video or behavioural advertising are added, reassess cookie/consent and regional privacy obligations first.
 - GDPR/UK GDPR and US state privacy laws apply based on their territorial and threshold tests, not simply because the site can be opened from anywhere. If you intentionally market to or monitor people in those locations, obtain a jurisdiction-specific assessment and implement the required representative, rights, cookie and notice mechanisms.
-- Check copyright complaints, trademark usage, third-party imagery/font/library licences and open-source notices for all new content.
+- Check rights ownership, trademark usage, third-party imagery/font/library licences and open-source notices for all new content.
 
 ## 9. Final pre-launch checklist
 
 - [ ] Replace all required fields in `legal/legal-config.js`.
-- [ ] Set up and test each privacy, grievance and copyright inbox.
+- [ ] Set up and test the single monitored contact inbox and the Reports & Grievance form.
 - [ ] Name and brief the Grievance Officer; establish daily coverage and escalation for urgent complaints.
 - [ ] Publish the updated Firestore security rules in Firebase Console.
 - [ ] Test new email and Google sign-in flows, consent-record creation, and existing-user re-consent.
 - [ ] When a policy materially changes, bump the matching version constant in `aviation/community/community.js` and the exact allowed version in `aviation/firebase/firestore.rules`, then test that old acceptances are required to re-accept.
-- [ ] Test a privacy request, account deletion request, report and copyright complaint end to end.
+- [ ] Test a privacy request, account deletion request, report and rights-related complaint end to end.
 - [ ] Maintain the current policy: public learning and public Hangar reading are open to all ages; Hangar accounts/contribution require 18+. Assess public-page visitor logs separately: the one-time registration self-declaration does not control visitors who read pages without an account. Get advice on whether CDN/hosting/security logs could involve children's personal data under DPDP and whether additional controls are required before 13 May 2027.
 - [ ] Review data locations and vendor terms.
 - [ ] Obtain legal advice on CERT-In applicability; if covered, configure the 6-hour incident workflow, India-based 180-day ICT log retention, NTP synchronisation and a registered CERT-In Point of Contact.
@@ -107,6 +102,18 @@ If IT Rules intermediary duties apply, deliver the required simple user notice a
 - Keep Hangar community accounts and all account-based participation features limited to adults aged 18+ until a legally reviewed parental/guardian consent and child-safety flow is implemented.
 - Require the 18+ self-declaration only during new account creation (and one-time migration for legacy accounts missing an age declaration), not on every sign-in.
 - Do not describe the self-declaration checkbox as age verification. It is an account-eligibility declaration only.
-- Provide parents, guardians and young visitors a no-account route to report child-safety or privacy concerns through the published grievance email.
+- Provide parents, guardians and young visitors a no-account route to report child-safety or privacy concerns through the published Reports & Grievance form.
 - Before enabling under-18 accounts, assess DPDP Act section 9 and Rule 10, verifiable parental/guardian consent, child-well-being safeguards, account minimisation, profile visibility, moderation, withdrawal and deletion processes. Reassess before the scheduled 13 May 2027 commencement of the main DPDP processing and child-data provisions.
 - Remember that public browsing can still generate technical data such as IP addresses, request logs, device/browser information and security signals through hosting, CDN and abuse-prevention providers. Review these flows even when visitors are not logged in.
+
+
+## Reports & Grievance form delivery
+
+- The form on `/legal/grievance.html` uses FormSubmit.co to deliver submissions by email. It remains disabled while `contactEmail` is blank.
+- Add the one monitored inbox to `legal/legal-config.js` under `contactEmail`. This is the only email address field in the project’s legal configuration.
+- After adding the address, deploy the site and submit one test report. FormSubmit will send an activation email to that inbox; open it and activate the endpoint before accepting public reports. Check spam/junk folders.
+- The email address is referenced by client-side configuration and may be discoverable by automated scrapers. FormSubmit documents an optional opaque/random endpoint after activation; if desired, use that endpoint in a later hardening pass so the raw address is not exposed in the form action.
+- FormSubmit says its current archive retains submissions for 30 days. Email copies then follow the receiving mailbox provider's retention and backup practices. Review the provider's privacy terms and cross-border processing implications before sending sensitive complaints.
+- The form intentionally has no file upload. Do not encourage people to submit passwords, government ID numbers, intimate images or unnecessary sensitive personal information.
+- Keep the existing in-product Hangar report control available as an additional route; verify its private Firestore reports collection and moderation workflow independently.
+- A form submission is not automatically a statutory acknowledgement. Monitor the inbox at least daily and provide the shorter response/action required for urgent categories under applicable law.

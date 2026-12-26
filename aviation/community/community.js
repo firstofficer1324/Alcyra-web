@@ -15,8 +15,8 @@ import { firebaseConfig } from "./firebase-config.js";
 // Keep the SAME public reCAPTCHA Enterprise site key already registered in Firebase App Check.
 // If replacing this file, copy your existing site key into this constant before deploying.
 const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LffW08uAAAAAHpPaumR86rIP7eTvLjEwz8bLnc6";
-const TERMS_VERSION = "2026-12-26-v2";
-const PRIVACY_VERSION = "2026-12-26-v2";
+const TERMS_VERSION = "2026-12-26-v3";
+const PRIVACY_VERSION = "2026-12-26-v3";
 
 const CATEGORIES = [
   "Principles of Flight", "Meteorology", "Air Navigation", "Aircraft Systems",

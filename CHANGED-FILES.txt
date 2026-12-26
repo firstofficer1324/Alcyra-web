@@ -22,3 +22,5 @@ aviation/community/index.html
 aviation/community/my-profile.html
 aviation/community/community.css
 aviation/ui/stratocrux-theme.css
+
+LEGAL UPDATE (26 DEC 2026): removed standalone Copyright & IP Policy page; added form-based Reports & Grievance workflow using FormSubmit; unified contact route into legal/legal-config.js contactEmail; updated privacy provider disclosures and legal setup guidance. See LEGAL-CONTACT-FORM-SETUP.md.

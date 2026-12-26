@@ -1,22 +1,62 @@
 (() => {
   const cfg = window.STRATOCRUX_LEGAL || {};
-  const fields = { operator: cfg.operatorName, brand: cfg.tradingName, address: cfg.postalAddress, privacyEmail: cfg.privacyEmail, grievanceName: cfg.grievanceOfficerName, grievanceEmail: cfg.grievanceEmail, copyrightEmail: cfg.copyrightEmail, city: cfg.governingCity };
-  const isPlaceholder = value => !value || String(value).includes('[REQUIRED:');
-  document.querySelectorAll('[data-legal-field]').forEach(node => {
-    const key = node.getAttribute('data-legal-field');
-    const value = fields[key];
-    if (value) node.textContent = value;
-    if (node.matches('a[data-legal-email]')) {
-      if (!isPlaceholder(value)) node.href = `mailto:${value}`;
-      else { node.removeAttribute('href'); node.setAttribute('aria-disabled', 'true'); }
+  const contactEmail = String(cfg.contactEmail || "").trim();
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
+
+  // Contact links fall back to the Reports & Grievance page until an inbox is configured.
+  document.querySelectorAll("a[data-legal-email]").forEach(link => {
+    if (validEmail) {
+      link.href = `mailto:${contactEmail}`;
+      link.textContent = contactEmail;
+      link.removeAttribute("aria-disabled");
+    } else {
+      link.href = link.dataset.fallbackHref || "/legal/grievance.html";
+      link.textContent = link.dataset.fallbackLabel || "Reports & Grievance form";
     }
   });
-  const required = ['operatorName','postalAddress','privacyEmail','grievanceOfficerName','grievanceEmail','copyrightEmail','governingCity'];
-  const incomplete = required.filter(key => isPlaceholder(cfg[key]));
-  document.querySelectorAll('[data-legal-setup-warning]').forEach(node => {
-    if (incomplete.length) {
-      node.hidden = false;
-      node.querySelector('[data-legal-missing]')?.replaceChildren(document.createTextNode(incomplete.join(', ')));
-    } else node.hidden = true;
+
+  const form = document.querySelector("[data-grievance-form]");
+  if (!form) return;
+
+  const notice = document.querySelector("[data-form-setup-notice]");
+  const submit = form.querySelector('button[type="submit"]');
+  const status = document.querySelector("[data-form-status]");
+
+  if (validEmail) {
+    form.dataset.endpoint = `https://formsubmit.co/ajax/${contactEmail}`;
+    form.querySelectorAll("input, select, textarea, button").forEach(el => { el.disabled = false; });
+    if (notice) notice.hidden = true;
+    if (submit) submit.textContent = "SUBMIT REPORT";
+  } else {
+    form.querySelectorAll("input, select, textarea, button").forEach(el => { el.disabled = true; });
+    if (notice) notice.hidden = false;
+    if (submit) submit.textContent = "FORM TEMPORARILY UNAVAILABLE";
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!validEmail || !form.reportValidity()) return;
+    const originalText = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = "Sending…";
+    if (status) { status.hidden = false; status.className = "form-status is-pending"; status.textContent = "Sending your report…"; }
+    try {
+      const response = await fetch(form.dataset.endpoint, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new FormData(form)
+      });
+      let result = {};
+      try { result = await response.json(); } catch (_) {}
+      const ok = response.ok && (result.success === true || result.success === "true" || result.status === "success");
+      if (!ok) throw new Error(result.message || "The form service did not confirm receipt. Please try again later.");
+      form.reset();
+      if (status) { status.className = "form-status is-success"; status.textContent = "Your report has been submitted. If this is an urgent safety or legal matter, do not assume that this form creates an immediate response."; }
+    } catch (error) {
+      if (status) { status.className = "form-status is-error"; status.textContent = error.message || "We could not submit your report. Please try again later."; }
+    } finally {
+      submit.disabled = false;
+      submit.textContent = originalText;
+    }
   });
 })();

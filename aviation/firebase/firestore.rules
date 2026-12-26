@@ -9,8 +9,8 @@ service cloud.firestore {
       let consentPath = /databases/$(database)/documents/accountConsents/$(request.auth.uid);
       return signedIn()
         && exists(consentPath)
-        && get(consentPath).data.termsVersion == '2026-12-26-v2'
-        && get(consentPath).data.privacyVersion == '2026-12-26-v2'
+        && get(consentPath).data.termsVersion == '2026-12-26-v3'
+        && get(consentPath).data.privacyVersion == '2026-12-26-v3'
         && get(consentPath).data.ageConfirmed18 == true;
     }
 
@@ -142,8 +142,8 @@ service cloud.firestore {
         && request.auth.uid == userId
         && request.resource.data.keys().hasOnly(['termsVersion', 'privacyVersion', 'ageConfirmed18', 'method', 'acceptedAt'])
         && request.resource.data.keys().hasAll(['termsVersion', 'privacyVersion', 'ageConfirmed18', 'method', 'acceptedAt'])
-        && request.resource.data.termsVersion == '2026-12-26-v2'
-        && request.resource.data.privacyVersion == '2026-12-26-v2'
+        && request.resource.data.termsVersion == '2026-12-26-v3'
+        && request.resource.data.privacyVersion == '2026-12-26-v3'
         && request.resource.data.ageConfirmed18 == true
         && request.resource.data.method in ['email', 'google']
         && request.resource.data.acceptedAt == request.time;
