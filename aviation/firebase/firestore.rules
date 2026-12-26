@@ -5,8 +5,19 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function hasCurrentAccountConsent() {
+      let consentPath = /databases/$(database)/documents/accountConsents/$(request.auth.uid);
+      return signedIn()
+        && exists(consentPath)
+        && get(consentPath).data.termsVersion == '2026-12-26-v2'
+        && get(consentPath).data.privacyVersion == '2026-12-26-v2'
+        && get(consentPath).data.ageConfirmed18 == true;
+    }
+
     function verifiedMember() {
-      return signedIn() && request.auth.token.email_verified == true;
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && hasCurrentAccountConsent();
     }
 
     function validRole(role) {
@@ -120,6 +131,23 @@ service cloud.firestore {
         && existsAfter(answerPath)
         && getAfter(answerPath).data.authorId == request.auth.uid
         && getAfter(answerPath).data.createdAt == request.time;
+    }
+
+    // Private record of the current Terms, Privacy Notice and 18+ account-eligibility declaration.
+    // Age eligibility is confirmed at registration (or first migration), not on every sign-in.
+    match /accountConsents/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['termsVersion', 'privacyVersion', 'ageConfirmed18', 'method', 'acceptedAt'])
+        && request.resource.data.keys().hasAll(['termsVersion', 'privacyVersion', 'ageConfirmed18', 'method', 'acceptedAt'])
+        && request.resource.data.termsVersion == '2026-12-26-v2'
+        && request.resource.data.privacyVersion == '2026-12-26-v2'
+        && request.resource.data.ageConfirmed18 == true
+        && request.resource.data.method in ['email', 'google']
+        && request.resource.data.acceptedAt == request.time;
+      allow delete: if false;
     }
 
     match /profiles/{userId} {

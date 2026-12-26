@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 import {
-  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
+  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo, deleteUser,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   updateProfile, sendEmailVerification, sendPasswordResetEmail, signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -15,6 +15,8 @@ import { firebaseConfig } from "./firebase-config.js";
 // Keep the SAME public reCAPTCHA Enterprise site key already registered in Firebase App Check.
 // If replacing this file, copy your existing site key into this constant before deploying.
 const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LffW08uAAAAAHpPaumR86rIP7eTvLjEwz8bLnc6";
+const TERMS_VERSION = "2026-12-26-v2";
+const PRIVACY_VERSION = "2026-12-26-v2";
 
 const CATEGORIES = [
   "Principles of Flight", "Meteorology", "Air Navigation", "Aircraft Systems",
@@ -639,53 +641,177 @@ async function loadMyProfile() {
 }
 
 // --------------------------- AUTHENTICATION ---------------------------
+let pendingLegalUser = null;
+let pendingLegalMethod = "email";
+let pendingNeedsAgeConfirmation = false;
+let loginAuthInProgress = false;
+let loginConsentPromptUid = null;
+
+function legalAcceptanceChecked() {
+  return Boolean($("legal-acceptance")?.checked);
+}
+function currentUserAuthMethod(user) {
+  return user?.providerData?.some(provider => provider.providerId === "google.com") ? "google" : "email";
+}
+async function readLegalAcceptance(user) {
+  if (!user?.uid) return null;
+  try {
+    const snap = await getDoc(doc(db, "accountConsents", user.uid));
+    return snap.exists() ? snap.data() : null;
+  } catch (error) {
+    console.warn("Legal acceptance lookup failed", error);
+    return null;
+  }
+}
+async function saveLegalAcceptance(user, method, { confirmAge = false } = {}) {
+  if (!user?.uid) throw new Error("Your account could not be verified. Please sign in again.");
+  const previous = await readLegalAcceptance(user);
+  const ageConfirmed18 = confirmAge || previous?.ageConfirmed18 === true;
+  if (!ageConfirmed18) throw new Error("An 18+ age confirmation is required for a Hangar community account.");
+  await setDoc(doc(db, "accountConsents", user.uid), {
+    termsVersion: TERMS_VERSION,
+    privacyVersion: PRIVACY_VERSION,
+    ageConfirmed18,
+    method: method === "google" ? "google" : "email",
+    acceptedAt: serverTimestamp()
+  }, { merge: true });
+}
+async function hasCurrentLegalAcceptance(user) {
+  const data = await readLegalAcceptance(user);
+  return Boolean(data && data.termsVersion === TERMS_VERSION && data.privacyVersion === PRIVACY_VERSION && data.ageConfirmed18 === true);
+}
 function showLoginMode(mode) {
   const signup = mode === "signup";
+  pendingLegalUser = null;
+  pendingNeedsAgeConfirmation = false;
+  loginConsentPromptUid = null;
+  show($("legal-reacceptance"), false);
+  show($("auth-tabs"), true);
+  show($("google-auth-wrap"), true);
+  show($("auth-form"), true);
   show($("signup-fields"), signup);
+  show($("signup-legal-fields"), signup);
   $("tab-signin")?.classList.toggle("active", !signup);
   $("tab-signup")?.classList.toggle("active", signup);
   if ($("auth-submit")) $("auth-submit").innerHTML = signup ? "CREATE ACCOUNT <span>↗</span>" : "SIGN IN <span>↗</span>";
   if ($("auth-password")) $("auth-password").autocomplete = signup ? "new-password" : "current-password";
   show($("forgot-password"), !signup);
 }
+async function completeSignedInFlow(user, method) {
+  if (!user?.emailVerified) {
+    show($("verification-panel"), true);
+    setStatus("auth-status", "Please verify your email before contributing.", "error");
+    return;
+  }
+  const acceptance = await readLegalAcceptance(user);
+  const current = acceptance
+    && acceptance.termsVersion === TERMS_VERSION
+    && acceptance.privacyVersion === PRIVACY_VERSION
+    && acceptance.ageConfirmed18 === true;
+  if (current) {
+    pendingLegalUser = null;
+    loginConsentPromptUid = null;
+    await ensureProfile(user);
+    location.href = safeNext();
+    return;
+  }
+  if (loginConsentPromptUid === user.uid) return;
+  loginConsentPromptUid = user.uid;
+  pendingLegalUser = user;
+  pendingLegalMethod = method === "google" ? "google" : "email";
+  pendingNeedsAgeConfirmation = acceptance?.ageConfirmed18 !== true;
+  show($("auth-tabs"), false);
+  show($("google-auth-wrap"), false);
+  show($("auth-form"), false);
+  show($("signup-legal-fields"), false);
+  show($("forgot-password"), false);
+  show($("legal-reacceptance"), true);
+  show($("reauthorize-age-wrap"), pendingNeedsAgeConfirmation);
+  if ($("reauthorize-age")) $("reauthorize-age").checked = false;
+  if ($("reauthorize-legal")) $("reauthorize-legal").checked = false;
+  setStatus("auth-status", pendingNeedsAgeConfirmation
+    ? "This account needs an initial adult-eligibility confirmation and acceptance of the current policies."
+    : "The Terms or Privacy Policy have changed. Please review and accept the current versions.");
+}
 async function handleGoogleSignIn() {
-  const button = $("google-signin"); if (button) button.disabled = true;
+  const button = $("google-signin");
+  const signup = $("tab-signup")?.classList.contains("active");
+  if (signup && !legalAcceptanceChecked()) return setStatus("auth-status", "Confirm that you are 18 or older and accept the Terms and Privacy Policy before creating an account.", "error");
+  loginAuthInProgress = true;
+  if (button) button.disabled = true;
   setStatus("auth-status", "Opening Google sign-in…");
   try {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     const result = await signInWithPopup(auth, provider);
-    if (result.user.emailVerified) await ensureProfile(result.user);
-    location.href = safeNext();
-  } catch (error) { setStatus("auth-status", friendlyError(error), "error"); if (button) button.disabled = false; }
+    if (signup) {
+      await saveLegalAcceptance(result.user, "google", { confirmAge: true });
+      if (result.user.emailVerified) await ensureProfile(result.user);
+      location.href = safeNext();
+      return;
+    }
+    const additional = getAdditionalUserInfo(result);
+    if (additional?.isNewUser) {
+      try { await deleteUser(result.user); } catch (deleteError) { console.warn("New unregistered Google account could not be removed immediately", deleteError); }
+      try { await signOut(auth); } catch (signOutError) { console.warn("Could not end new Google session", signOutError); }
+      setStatus("auth-status", "This Google account does not yet have a Hangar account. Choose CREATE ACCOUNT, confirm that you are 18 or older, and then continue with Google.", "error");
+      return;
+    }
+    await completeSignedInFlow(result.user, "google");
+  } catch (error) {
+    setStatus("auth-status", friendlyError(error), "error");
+  } finally {
+    loginAuthInProgress = false;
+    if (button) button.disabled = false;
+  }
 }
 async function handleAuthForm(event) {
   event.preventDefault();
   const signup = $("tab-signup")?.classList.contains("active");
-  const email = $("auth-email").value.trim(); const password = $("auth-password").value;
-  const button = $("auth-submit"); button.disabled = true; setStatus("auth-status", signup ? "Creating your account…" : "Signing in…");
+  if (signup && !legalAcceptanceChecked()) return setStatus("auth-status", "Confirm that you are 18 or older and accept the Terms and Privacy Policy before creating an account.", "error");
+  const email = $("auth-email").value.trim();
+  const password = $("auth-password").value;
+  const button = $("auth-submit");
+  loginAuthInProgress = true;
+  button.disabled = true;
+  setStatus("auth-status", signup ? "Creating your account…" : "Signing in…");
   try {
     if (signup) {
       const displayName = $("display-name").value.trim();
       if (displayName.length < 2) throw new Error("Please enter a display name with at least two characters.");
       if (password.length < 8) throw new Error("Use a password with at least eight characters.");
       const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await saveLegalAcceptance(credential.user, "email", { confirmAge: true });
       await updateProfile(credential.user, { displayName });
       await sendEmailVerification(credential.user);
       setStatus("auth-status", "Account created. Verify your email, then return and sign in to contribute.", "success");
       show($("verification-panel"), true);
     } else {
       const credential = await signInWithEmailAndPassword(auth, email, password);
-      if (!credential.user.emailVerified) {
-        show($("verification-panel"), true);
-        setStatus("auth-status", "Please verify your email before contributing.", "error");
-      } else {
-        await ensureProfile(credential.user);
-        location.href = safeNext();
-      }
+      await completeSignedInFlow(credential.user, "email");
     }
-  } catch (error) { setStatus("auth-status", friendlyError(error), "error"); }
-  finally { button.disabled = false; }
+  } catch (error) {
+    setStatus("auth-status", friendlyError(error), "error");
+  } finally {
+    loginAuthInProgress = false;
+    button.disabled = false;
+  }
+}
+async function continueLegalAcceptance() {
+  const user = pendingLegalUser;
+  if (!user) return setStatus("auth-status", "Please sign in again to continue.", "error");
+  if (!$("reauthorize-legal")?.checked) return setStatus("auth-status", "Please accept the current Terms of Use and acknowledge the Privacy Policy.", "error");
+  if (pendingNeedsAgeConfirmation && !$("reauthorize-age")?.checked) return setStatus("auth-status", "Confirm that you are at least 18 years old to use a Hangar community account.", "error");
+  const button = $("continue-legal-acceptance");
+  if (button) button.disabled = true;
+  try {
+    await saveLegalAcceptance(user, pendingLegalMethod, { confirmAge: pendingNeedsAgeConfirmation });
+    await ensureProfile(user);
+    location.href = safeNext();
+  } catch (error) {
+    setStatus("auth-status", friendlyError(error), "error");
+    if (button) button.disabled = false;
+  }
 }
 function initLoginPage() {
   showLoginMode("signin");
@@ -693,6 +819,11 @@ function initLoginPage() {
   $("tab-signup")?.addEventListener("click", () => showLoginMode("signup"));
   $("auth-form")?.addEventListener("submit", handleAuthForm);
   $("google-signin")?.addEventListener("click", handleGoogleSignIn);
+  $("continue-legal-acceptance")?.addEventListener("click", continueLegalAcceptance);
+  $("cancel-legal-acceptance")?.addEventListener("click", async () => {
+    try { await signOut(auth); } catch (error) { console.warn("Sign-out during eligibility check failed", error); }
+    location.href = "../index.html";
+  });
   $("forgot-password")?.addEventListener("click", async () => {
     const email = $("auth-email").value.trim();
     if (!email) return setStatus("auth-status", "Enter your email address first.", "error");
@@ -708,7 +839,7 @@ function initLoginPage() {
 function friendlyError(error) {
   const code = error?.code || "";
   const messages = {
-    "permission-denied": "This action was blocked by Firestore security rules. Confirm the latest StratoCrux community rules have been published and that your email is verified.",
+    "permission-denied": "This action was blocked by Firestore security rules. Confirm the latest StratoCrux rules are published, your email is verified, and your account has accepted the current Terms and Privacy Policy.",
     "auth/invalid-email": "Enter a valid email address.",
     "auth/email-already-in-use": "An account already exists for this email. Try signing in instead.",
     "auth/weak-password": "Choose a stronger password with at least eight characters.",
@@ -749,7 +880,19 @@ function init() {
   onAuthStateChanged(auth, async user => {
     currentUser = user;
     renderAuthNav(user);
-    if (user?.emailVerified) {
+    if (user?.emailVerified && page !== "login") {
+      const accepted = await hasCurrentLegalAcceptance(user);
+      if (!accepted) {
+        const next = location.href;
+        try { await signOut(auth); } catch (error) { console.warn("Could not refresh account consent", error); }
+        location.href = loginUrl(next);
+        return;
+      }
+    }
+    if (page === "login" && user?.emailVerified && !loginAuthInProgress) {
+      await completeSignedInFlow(user, currentUserAuthMethod(user));
+    }
+    if (user?.emailVerified && page !== "login") {
       try { await ensureProfile(user); } catch (error) { console.warn("Profile setup skipped", error); }
     }
     if (page === "composer") showComposerGate(user);

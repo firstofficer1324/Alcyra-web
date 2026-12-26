@@ -7,6 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="community.css">
+<style>
+    .legal-consent-row{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;margin:0 0 16px;border:1px solid var(--line,#d5dee7);border-radius:12px;background:var(--surface,#fff);font-size:12px;line-height:1.65;color:var(--text,#20364a)}
+    .legal-consent-row input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#4d9cc3}
+    .legal-consent-row a{color:var(--accent,#347fa9);text-decoration:underline;text-underline-offset:2px}
+  </style>
+<link rel="stylesheet" href="/legal/legal.css">
 </head>
 <body data-page="login">
   <header class="site-header">
@@ -16,9 +22,21 @@
   </header>
   <main class="shell page-shell narrow-shell auth-page">
     <a class="back-link" href="index.html">← BACK TO THE HANGAR</a>
-    <div class="page-intro"><p class="eyebrow">STRATOCRUX / MEMBER ACCESS</p><h1>JOIN THE <em>HANGAR.</em></h1><p>Read openly. Sign in when you're ready to ask, answer and contribute.</p></div>
+    <div class="page-intro"><p class="eyebrow">STRATOCRUX / MEMBER ACCESS</p><h1>JOIN THE <em>HANGAR.</em></h1><p>Explore openly. Community accounts are currently available to adults aged 18 and above.</p></div>
     <section class="form-card auth-card">
-      <div class="auth-tabs"><button type="button" class="auth-tab active" id="tab-signin">SIGN IN</button><button type="button" class="auth-tab" id="tab-signup">CREATE ACCOUNT</button></div>
+      <div class="auth-tabs" id="auth-tabs"><button type="button" class="auth-tab active" id="tab-signin">SIGN IN</button><button type="button" class="auth-tab" id="tab-signup">CREATE ACCOUNT</button></div>
+      <div id="signup-legal-fields" class="hidden">
+        <label class="legal-consent-row" for="legal-acceptance"><input id="legal-acceptance" type="checkbox"><span>I confirm that I am at least 18 years old, agree to the <a href="/legal/terms.html" target="_blank" rel="noopener">Terms of Use</a>, and acknowledge the <a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+        <p class="field-note">This age requirement applies only to community accounts. Public lessons and reading public Hangar conversations remain open to all ages.</p>
+      </div>
+      <div id="legal-reacceptance" class="notice notice-info hidden" aria-live="polite">
+        <strong>One more step before entering The Hangar</strong>
+        <p>Please review and accept the current Terms of Use and Privacy Policy to continue using your community account.</p>
+        <div id="reauthorize-age-wrap" class="hidden"><label class="legal-consent-row" for="reauthorize-age"><input id="reauthorize-age" type="checkbox"><span>I confirm that I am at least 18 years old. Community accounts are currently limited to adults.</span></label></div>
+        <label class="legal-consent-row" for="reauthorize-legal"><input id="reauthorize-legal" type="checkbox"><span>I agree to the current <a href="/legal/terms.html" target="_blank" rel="noopener">Terms of Use</a> and acknowledge the current <a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+        <button class="button button-full" id="continue-legal-acceptance" type="button">CONTINUE <span>↗</span></button>
+        <button class="text-button" id="cancel-legal-acceptance" type="button">I am under 18 or prefer not to accept. Sign out and return to public learning</button>
+      </div>
       <div id="google-auth-wrap"><button id="google-signin" class="google-button" type="button"><span class="google-mark">G</span> Continue with Google</button><div class="or-divider"><span>OR USE EMAIL</span></div></div>
       <form id="auth-form">
         <div id="signup-fields" class="hidden">
@@ -34,10 +52,11 @@
       <button id="forgot-password" class="text-button" type="button">Forgot password?</button>
       <div id="verification-panel" class="notice notice-info hidden"><strong>Verify your email address</strong><p>We've sent a verification link. Check your inbox, then return here and sign in again.</p><button id="resend-verification" class="text-button" type="button">Resend verification email</button></div>
       <p id="auth-status" class="form-status" role="status"></p>
-      <div class="privacy-note">By joining, you agree to participate respectfully. Don't post personal data, confidential material or operational instructions in community discussions.</div>
+      <div class="privacy-note">Public learning and reading are open to everyone. Community accounts are currently limited to adults aged 18+. Please do not post personal data, confidential material or operational instructions.</div>
     </section>
   </main>
   <footer class="site-footer"><a class="brand brand-lockup" href="../index.html" aria-label="StratoCrux Aviation home"><img class="brand-symbol" src="../assets/brand/stratocrux-symbol.svg" alt=""><span class="brand-wordmark">StratoCrux<small>AVIATION</small></span></a><span>THE HANGAR · AN AVIATION KNOWLEDGE NETWORK</span><span>© 2026 STRATOCRUX</span></footer>
   <script type="module" src="community.js"></script>
+<nav class="sc-legal-global" aria-label="Legal information"><a href="/legal/">Legal centre</a><a href="/legal/privacy.html">Privacy</a><a href="/legal/terms.html">Terms</a><a href="/legal/community-guidelines.html">Community rules</a><a href="/legal/disclaimers.html">Disclaimers</a><a href="/legal/grievance.html">Report / grievance</a></nav>
 </body>
 </html>
